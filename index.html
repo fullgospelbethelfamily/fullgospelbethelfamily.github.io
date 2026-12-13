@@ -98,7 +98,7 @@ button:disabled {opacity:.55;cursor:not-allowed}
 @media (max-width:600px){.nav{padding:8px 12px;gap:8px}.brand img{width:58px;height:58px}.brand{font-size:13px}nav{gap:7px}nav a{font-size:11px;padding:6px 4px}.hero{padding:52px 16px 48px}.container{padding:32px 16px}}
 
 .public-nav{display:flex;gap:clamp(10px,2vw,24px);align-items:center;justify-content:flex-end;flex-wrap:wrap}.public-nav a{font-size:14px;font-weight:700;padding:8px 2px}.public-nav a:hover{color:var(--gold)}@media(max-width:700px){.nav{flex-wrap:wrap;justify-content:center}.public-nav{justify-content:center}}</style></head><body>
-<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
+<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="partners/">Partners 🔒</a><a href="#communityChat">Community Chat</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
 <section class="hero" id="home">
  <div class="eyebrow">CHRISTIAN TELEVISION • RADIO • DIGITAL MINISTRY</div>
  <h1>FULL GOSPEL<br><span class="gold">CHURCH</span></h1>
@@ -190,7 +190,7 @@ button:disabled {opacity:.55;cursor:not-allowed}
  <div id="publicContent" class="grid"><div class="card"><p>Our latest ministry updates will appear here.</p></div></div>
 </section>
 <section class="container" id="communityChat"><div class="section-title"><h2>COMMUNITY CHAT</h2><p>Visitors can share messages with other visitors. Please be respectful.</p></div><div class="card"><div id="communityMessages" style="height:280px;overflow:auto;background:#07152d;padding:12px;border-radius:8px;margin-bottom:12px"></div><form id="communityForm"><label>Your display name<input id="communityName" maxlength="60" required placeholder="Enter your name"></label><label>Your message<textarea id="communityText" maxlength="1500" required placeholder="Write a message to the community"></textarea></label><button class="btn" type="submit">SEND MESSAGE</button><p id="communityNotice" class="notice" style="display:none"></p></form></div></section>
-<section class="container" id="contact">
+<section class="container" id="communityChat"><div class="section-title"><h2>COMMUNITY CHAT</h2><p>Visitors can chat with one another here. Be respectful.</p></div><div class="card"><div id="communityMessages" style="height:260px;overflow:auto;background:#07152d;padding:12px;border-radius:8px;margin-bottom:12px"></div><form id="communityForm"><label>Your display name<input id="communityName" maxlength="60" required></label><label>Your message<textarea id="communityText" maxlength="1500" required></textarea></label><button class="btn" type="submit">SEND MESSAGE</button><p id="communityNotice" class="notice" style="display:none"></p></form></div></section><section class="container" id="contact">
  <div class="section-title">
   <h2>CONTACT FULL GOSPEL MEDIA NETWORK</h2>
   <p>Connect with us, partner with us and spread the Gospel.</p>
@@ -233,4 +233,13 @@ if(cfg.url&&cfg.publishableKey&&window.supabase&&chatHost){
  loadCommunity();communityClient.channel('community-room').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},p=>chatAppend(p.new)).subscribe();
  document.getElementById('communityForm').addEventListener('submit',async e=>{e.preventDefault();const name=nameInput.value.trim(),message=document.getElementById('communityText').value.trim(),notice=document.getElementById('communityNotice');if(name.length<2||!message)return;localStorage.setItem('fgmCommunityName',name);const {error}=await communityClient.from('website_chat_messages').insert({room:'community',visitor_name:name,message,user_id:null});notice.style.display='block';notice.textContent=error?error.message:'Message sent.';if(!error)document.getElementById('communityText').value='';});
 }
-</script></body></html>
+</script>
+const chatBox=document.getElementById('communityMessages'),cfg=window.FGM_SUPABASE_CONFIG||{};
+if(chatBox&&cfg.url&&cfg.publishableKey&&window.supabase){
+ const c=window.supabase.createClient(cfg.url,cfg.publishableKey),name=document.getElementById('communityName');
+ function add(m){const d=document.createElement('div');d.style='padding:8px;margin:6px 0;background:#142c4c;border-radius:7px;color:white';const n=document.createElement('b');n.textContent=(m.visitor_name||'Visitor')+' · ';const t=document.createElement('small');t.textContent=new Date(m.created_at).toLocaleString();const p=document.createElement('p');p.textContent=m.message;d.append(n,t,p);chatBox.append(d);chatBox.scrollTop=chatBox.scrollHeight;}
+ async function load(){const {data}=await c.from('website_chat_messages').select('visitor_name,message,created_at').eq('room','community').order('created_at').limit(100);chatBox.replaceChildren();(data||[]).forEach(add);}
+ load();c.channel('public-community').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},x=>add(x.new)).subscribe();
+ document.getElementById('communityForm').onsubmit=async e=>{e.preventDefault();const visitor_name=name.value.trim(),message=document.getElementById('communityText').value.trim();if(visitor_name.length<2||!message)return;const {error}=await c.from('website_chat_messages').insert({room:'community',visitor_name,message,user_id:null});document.getElementById('communityNotice').style.display='block';document.getElementById('communityNotice').textContent=error?error.message:'Message sent.';if(!error)document.getElementById('communityText').value='';};
+}
+</body></html>
