@@ -98,7 +98,7 @@ button:disabled {opacity:.55;cursor:not-allowed}
 @media (max-width:600px){.nav{padding:8px 12px;gap:8px}.brand img{width:58px;height:58px}.brand{font-size:13px}nav{gap:7px}nav a{font-size:11px;padding:6px 4px}.hero{padding:52px 16px 48px}.container{padding:32px 16px}}
 
 .public-nav{display:flex;gap:clamp(10px,2vw,24px);align-items:center;justify-content:flex-end;flex-wrap:wrap}.public-nav a{font-size:14px;font-weight:700;padding:8px 2px}.public-nav a:hover{color:var(--gold)}@media(max-width:700px){.nav{flex-wrap:wrap;justify-content:center}.public-nav{justify-content:center}}</style></head><body>
-<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#contact">Contact</a></nav></div></header>
+<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
 <section class="hero" id="home">
  <div class="eyebrow">CHRISTIAN TELEVISION • RADIO • DIGITAL MINISTRY</div>
  <h1>FULL GOSPEL<br><span class="gold">CHURCH</span></h1>
@@ -188,7 +188,9 @@ button:disabled {opacity:.55;cursor:not-allowed}
 </section><section class="container" id="networkUpdates">
  <div class="section-title"><h2>NETWORK UPDATES & DAILY SCRIPTURE</h2><p>Messages, ministry news, photographs and the daily Word.</p></div>
  <div id="publicContent" class="grid"><div class="card"><p>Our latest ministry updates will appear here.</p></div></div>
-</section><section class="container" id="contact">
+</section>
+<section class="container" id="communityChat"><div class="section-title"><h2>COMMUNITY CHAT</h2><p>Visitors can share messages with other visitors. Please be respectful.</p></div><div class="card"><div id="communityMessages" style="height:280px;overflow:auto;background:#07152d;padding:12px;border-radius:8px;margin-bottom:12px"></div><form id="communityForm"><label>Your display name<input id="communityName" maxlength="60" required placeholder="Enter your name"></label><label>Your message<textarea id="communityText" maxlength="1500" required placeholder="Write a message to the community"></textarea></label><button class="btn" type="submit">SEND MESSAGE</button><p id="communityNotice" class="notice" style="display:none"></p></form></div></section>
+<section class="container" id="contact">
  <div class="section-title">
   <h2>CONTACT FULL GOSPEL MEDIA NETWORK</h2>
   <p>Connect with us, partner with us and spread the Gospel.</p>
@@ -220,5 +222,15 @@ if(cfg.url&&cfg.publishableKey&&window.supabase){
  function addText(tag,value,cls){const el=document.createElement(tag);el.textContent=value||"";if(cls)el.className=cls;return el;}
  async function loadPublicContent(){const {data,error}=await client.from("network_content").select("*").eq("published",true).order("created_at",{ascending:false}).limit(30);if(error||!data)return;host.replaceChildren();if(!data.length){host.append(addText("p","New ministry updates and scriptures will be shared here soon.","card"));return;}data.forEach(item=>{const card=document.createElement("article");card.className="card";if(item.media_url&&item.content_type==="image"){const img=document.createElement("img");img.src=item.media_url;img.alt=item.title||"Ministry photograph";img.style="width:100%;border-radius:7px;object-fit:cover;max-height:360px";card.append(img);}if(item.media_url&&item.content_type==="video"){const v=document.createElement("video");v.src=item.media_url;v.controls=true;v.playsInline=true;v.style="width:100%;border-radius:7px";card.append(v);}if(item.content_type==="youtube"&&item.media_url){const a=document.createElement("a");a.href=item.media_url;a.target="_blank";a.rel="noopener";a.className="btn";a.textContent="WATCH VIDEO";card.append(a);}card.append(addText("h3",item.title));if(item.content_type==="scripture")card.append(addText("strong",item.body));else if(item.body)card.append(addText("p",item.body));card.append(addText("small",new Date(item.created_at).toLocaleDateString()));host.append(card);});}
  loadPublicContent();
+}
+
+const chatHost=document.getElementById('communityMessages');
+if(cfg.url&&cfg.publishableKey&&window.supabase&&chatHost){
+ const communityClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const nameInput=document.getElementById('communityName');nameInput.value=localStorage.getItem('fgmCommunityName')||'';
+ function chatAppend(m){const box=document.createElement('div');box.style='padding:8px;margin:7px 0;background:#142c4c;border-radius:7px;color:#fff;overflow-wrap:anywhere';const who=document.createElement('strong');who.textContent=(m.visitor_name||'Visitor')+' · ';const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString();const body=document.createElement('div');body.textContent=m.message;box.append(who,time,body);chatHost.append(box);chatHost.scrollTop=chatHost.scrollHeight;}
+ async function loadCommunity(){const {data}=await communityClient.from('website_chat_messages').select('visitor_name,message,created_at').eq('room','community').order('created_at',{ascending:true}).limit(100);chatHost.replaceChildren();(data||[]).forEach(chatAppend);}
+ loadCommunity();communityClient.channel('community-room').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},p=>chatAppend(p.new)).subscribe();
+ document.getElementById('communityForm').addEventListener('submit',async e=>{e.preventDefault();const name=nameInput.value.trim(),message=document.getElementById('communityText').value.trim(),notice=document.getElementById('communityNotice');if(name.length<2||!message)return;localStorage.setItem('fgmCommunityName',name);const {error}=await communityClient.from('website_chat_messages').insert({room:'community',visitor_name:name,message,user_id:null});notice.style.display='block';notice.textContent=error?error.message:'Message sent.';if(!error)document.getElementById('communityText').value='';});
 }
 </script></body></html>
