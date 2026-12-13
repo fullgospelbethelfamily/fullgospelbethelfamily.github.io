@@ -237,24 +237,8 @@ if(cfg.url&&cfg.publishableKey&&window.supabase){
  loadPublicContent();
 }
 
-const chatHost=document.getElementById('communityMessages');
-if(cfg.url&&cfg.publishableKey&&window.supabase&&chatHost){
- const communityClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
- const nameInput=document.getElementById('communityName');nameInput.value=localStorage.getItem('fgmCommunityName')||'';
- function chatAppend(m){const box=document.createElement('div');box.style='padding:8px;margin:7px 0;background:#142c4c;border-radius:7px;color:#fff;overflow-wrap:anywhere';const who=document.createElement('strong');who.textContent=(m.visitor_name||'Visitor')+' · ';const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString();const body=document.createElement('div');body.textContent=m.message;box.append(who,time,body);chatHost.append(box);chatHost.scrollTop=chatHost.scrollHeight;}
- async function loadCommunity(){const {data}=await communityClient.from('website_chat_messages').select('visitor_name,message,created_at').eq('room','community').order('created_at',{ascending:true}).limit(100);chatHost.replaceChildren();(data||[]).forEach(chatAppend);}
- loadCommunity();communityClient.channel('community-room').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},p=>chatAppend(p.new)).subscribe();
- document.getElementById('communityForm').addEventListener('submit',async e=>{e.preventDefault();const name=nameInput.value.trim(),message=document.getElementById('communityText').value.trim(),notice=document.getElementById('communityNotice');if(name.length<2||!message)return;localStorage.setItem('fgmCommunityName',name);const {error}=await communityClient.from('website_chat_messages').insert({room:'community',visitor_name:name,message,user_id:null});notice.style.display='block';notice.textContent=error?error.message:'Message sent.';if(!error)document.getElementById('communityText').value='';});
-}
 </script>
-<script>const chatBox=document.getElementById('communityMessages'),chatCfg=window.FGM_SUPABASE_CONFIG||{};
-if(chatBox&&chatCfg.url&&chatCfg.publishableKey&&window.supabase){
- const c=window.supabase.createClient(chatCfg.url,chatCfg.publishableKey),name=document.getElementById('communityName');
- function add(m){const d=document.createElement('div');d.style='padding:8px;margin:6px 0;background:#142c4c;border-radius:7px;color:white';const n=document.createElement('b');n.textContent=(m.visitor_name||'Visitor')+' · ';const t=document.createElement('small');t.textContent=new Date(m.created_at).toLocaleString();const p=document.createElement('p');p.textContent=m.message;d.append(n,t,p);chatBox.append(d);chatBox.scrollTop=chatBox.scrollHeight;}
- async function load(){const {data}=await c.from('website_chat_messages').select('visitor_name,message,created_at').eq('room','community').order('created_at').limit(100);chatBox.replaceChildren();(data||[]).forEach(add);}
- load();c.channel('public-community').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},x=>add(x.new)).subscribe();
- document.getElementById('communityForm').onsubmit=async e=>{e.preventDefault();const visitor_name=name.value.trim(),message=document.getElementById('communityText').value.trim();if(visitor_name.length<2||!message)return;const {error}=await c.from('website_chat_messages').insert({room:'community',visitor_name,message,user_id:null});document.getElementById('communityNotice').style.display='block';document.getElementById('communityNotice').textContent=error?error.message:'Message sent.';if(!error)document.getElementById('communityText').value='';};
-}</script>
+
 <script>
 (function(){
  const cfg=window.FGM_SUPABASE_CONFIG||{};if(!window.supabase||!cfg.url||!cfg.publishableKey)return;
