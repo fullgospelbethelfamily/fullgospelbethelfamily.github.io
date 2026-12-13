@@ -133,23 +133,13 @@ async function installFGMNApp() {
  <a class="btn outline" href="#contact">CONTACT US</a>
 </section>
 <section class="container" id="live">
- <div class="section-title">
-  <h2>FULL GOSPEL LIVE TV</h2>
-  <p>Experience the Word of God wherever you are.</p>
+ <div class="section-title"><h2>FULL GOSPEL LIVE TV</h2><p>Watch our ministry broadcasts on YouTube and Facebook.</p></div>
+ <div id="liveBroadcastNotice" class="notice">Our live broadcast links will appear here when a programme is active.</div>
+ <div class="grid" style="margin-top:18px">
+  <div class="card"><div class="icon">▶</div><h3>YouTube Live</h3><div id="youtubeLivePlayer" class="live-screen"><iframe src="https://www.youtube.com/embed/live_stream?channel=UCbWyT56C8T7uu8JKFlGhcpw" title="Full Gospel YouTube Live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p><a id="youtubeLiveLink" class="btn" href="https://www.youtube.com/@FullGospelMediaNetwork/live" target="_blank" rel="noopener">OPEN YOUTUBE LIVE</a></p></div>
+  <div class="card"><div class="icon">f</div><h3>Facebook Live</h3><div id="facebookLivePlayer" class="live-screen"><div class="video-placeholder"><div><h3>Watch us on Facebook</h3><p>When a Facebook broadcast is active, its video will appear here.</p></div></div></div><p><a id="facebookLiveLink" class="btn" href="https://www.facebook.com/profile.php?id=61597371997477" target="_blank" rel="noopener">OPEN FACEBOOK</a></p></div>
  </div>
- <div class="live-screen">
-  <iframe
-   src="https://www.youtube.com/embed/live_stream?channel=UCbWyT56C8T7uu8JKFlGhcpw"
-   title="FULL GOSPEL MEDIA NETWORK - Live TV"
-   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-   referrerpolicy="strict-origin-when-cross-origin"
-   allowfullscreen>
-  </iframe>
- </div>
- <div class="notice">
-  <strong>Live TV:</strong> This player is connected to our official YouTube channel. It will display the broadcast when a live stream is active. If no programme is live, YouTube may show that the stream is unavailable.
-  <br><a href="https://www.youtube.com/@FullGospelMediaNetwork/live" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Open our YouTube Live page</a>
- </div>
+ <p class="notice">If we are broadcasting to both platforms at the same time, choose either player above. The Facebook video appears here when an administrator adds the public Facebook live-video link in the management dashboard.</p>
 </section><section class="container" id="replays">
  <div class="section-title">
   <h2>SERMONS & REBROADCASTS</h2>
@@ -273,6 +263,23 @@ document.getElementById("year").textContent=new Date().getFullYear();
 const cfg=window.FGM_SUPABASE_CONFIG||{};
 if(cfg.url&&cfg.publishableKey&&window.supabase){
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey),host=document.getElementById("publicContent");
+ async function loadActiveLiveBroadcast(){
+  const notice=document.getElementById("liveBroadcastNotice"),ytPlayer=document.getElementById("youtubeLivePlayer"),ytLink=document.getElementById("youtubeLiveLink"),fbPlayer=document.getElementById("facebookLivePlayer"),fbLink=document.getElementById("facebookLiveLink");
+  const {data,error}=await client.from("broadcasts").select("title,youtube_url,facebook_url,status").eq("status","live").order("starts_at",{ascending:false}).limit(1).maybeSingle();
+  if(error){notice.textContent="Live links are being updated. Visit our official YouTube and Facebook pages for updates.";return;}
+  if(!data){notice.textContent="No programme is marked Live right now. Visit our official channels for updates.";return;}
+  notice.textContent="LIVE NOW: "+(data.title||"Full Gospel broadcast");
+  if(data.youtube_url){
+   let id="";try{const u=new URL(data.youtube_url);if(u.hostname.includes("youtu.be"))id=u.pathname.slice(1);else if(u.searchParams.get("v"))id=u.searchParams.get("v");else if(u.pathname.includes("/live/"))id=u.pathname.split("/live/")[1].split("/")[0];else if(u.pathname.includes("/embed/"))id=u.pathname.split("/embed/")[1].split("/")[0];}catch(e){}
+   const src=id?"https://www.youtube.com/embed/"+encodeURIComponent(id):data.youtube_url;
+   ytPlayer.innerHTML='<iframe src="'+src.replace(/"/g,"%22")+'" title="Full Gospel YouTube broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';ytLink.href=data.youtube_url;
+  }
+  if(data.facebook_url){
+   fbPlayer.innerHTML='<iframe src="https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(data.facebook_url)+'&show_text=false&width=560" title="Full Gospel Facebook Live broadcast" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';fbLink.href=data.facebook_url;fbLink.textContent="OPEN FACEBOOK LIVE";
+  }
+ }
+ loadActiveLiveBroadcast();
+
  client.from("site_feature_settings").select("feature_key,enabled").then(({data})=>{(data||[]).forEach(f=>{const card=document.querySelector('[data-feature="'+f.feature_key+'"]');if(card)card.hidden=!f.enabled;});});
 
  function addText(tag,value,cls){const el=document.createElement(tag);el.textContent=value||"";if(cls)el.className=cls;return el;}
