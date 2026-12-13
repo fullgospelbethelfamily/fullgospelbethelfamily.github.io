@@ -1,4 +1,4 @@
-const CACHE_NAME = "fgmn-app-v1";
+const CACHE_NAME = "fgmn-app-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/assets/full-gospel-logo.webp"];
 
 self.addEventListener("install", event => {
