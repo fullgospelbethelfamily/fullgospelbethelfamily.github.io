@@ -98,7 +98,7 @@ button:disabled {opacity:.55;cursor:not-allowed}
 @media (max-width:600px){.nav{padding:8px 12px;gap:8px}.brand img{width:58px;height:58px}.brand{font-size:13px}nav{gap:7px}nav a{font-size:11px;padding:6px 4px}.hero{padding:52px 16px 48px}.container{padding:32px 16px}}
 
 .public-nav{display:flex;gap:clamp(10px,2vw,24px);align-items:center;justify-content:flex-end;flex-wrap:wrap}.public-nav a{font-size:14px;font-weight:700;padding:8px 2px}.public-nav a:hover{color:var(--gold)}@media(max-width:700px){.nav{flex-wrap:wrap;justify-content:center}.public-nav{justify-content:center}}</style></head><body>
-<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="partners/">Partners 🔒</a><a href="#communityChat">Community Chat</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
+<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="member-chat/">Private Chat</a><a href="#testimonies">Testimonies</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
 <section class="hero" id="home">
  <div class="eyebrow">CHRISTIAN TELEVISION • RADIO • DIGITAL MINISTRY</div>
  <h1>FULL GOSPEL<br><span class="gold">CHURCH</span></h1>
@@ -189,8 +189,21 @@ button:disabled {opacity:.55;cursor:not-allowed}
  <div class="section-title"><h2>NETWORK UPDATES & DAILY SCRIPTURE</h2><p>Messages, ministry news, photographs and the daily Word.</p></div>
  <div id="publicContent" class="grid"><div class="card"><p>Our latest ministry updates will appear here.</p></div></div>
 </section>
-<section class="container" id="communityChat"><div class="section-title"><h2>COMMUNITY CHAT</h2><p>Visitors can share messages with other visitors. Please be respectful.</p></div><div class="card"><div id="communityMessages" style="height:280px;overflow:auto;background:#07152d;padding:12px;border-radius:8px;margin-bottom:12px"></div><form id="communityForm"><label>Your display name<input id="communityName" maxlength="60" required placeholder="Enter your name"></label><label>Your message<textarea id="communityText" maxlength="1500" required placeholder="Write a message to the community"></textarea></label><button class="btn" type="submit">SEND MESSAGE</button><p id="communityNotice" class="notice" style="display:none"></p></form></div></section>
-<section class="container" id="communityChat"><div class="section-title"><h2>COMMUNITY CHAT</h2><p>Visitors can chat with one another here. Be respectful.</p></div><div class="card"><div id="communityMessages" style="height:260px;overflow:auto;background:#07152d;padding:12px;border-radius:8px;margin-bottom:12px"></div><form id="communityForm"><label>Your display name<input id="communityName" maxlength="60" required></label><label>Your message<textarea id="communityText" maxlength="1500" required></textarea></label><button class="btn" type="submit">SEND MESSAGE</button><p id="communityNotice" class="notice" style="display:none"></p></form></div></section><section class="container" id="contact">
+<section class="container" id="communityChat">
+ <div class="section-title"><h2>COMMUNITY CHAT</h2><p>Join the public conversation with other visitors.</p></div>
+ <div class="card"><div id="communityMessages" style="height:260px;overflow:auto;background:#07152d;padding:12px;border-radius:8px;margin-bottom:12px"></div>
+ <form id="communityForm"><label>Your display name<input id="communityName" maxlength="60" required placeholder="Enter your name"></label><label>Your message<textarea id="communityText" maxlength="1500" required placeholder="Write a message to the community"></textarea></label><button class="btn" type="submit">SEND MESSAGE</button><p id="communityNotice" class="notice" style="display:none"></p></form>
+ <p><a class="btn outline" href="member-chat/">OPEN PRIVATE MEMBER CHAT</a></p></div></section>
+<section class="container" id="testimonies">
+ <div class="section-title"><h2>SHARE YOUR TESTIMONY</h2><p>Tell us what God has done in your life. You may submit written words, a picture, an audio recording or a video.</p></div>
+ <div class="grid"><div class="card"><form id="testimonyForm">
+ <label>Your name<input id="testimonyName" maxlength="100" required placeholder="Your name"></label>
+ <label>Your testimony<textarea id="testimonyBody" maxlength="5000" placeholder="Write your testimony here"></textarea></label>
+ <label>Add a picture, audio or video (optional)<input id="testimonyFile" type="file" accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/mp4,audio/webm,video/mp4,video/webm,video/quicktime"></label>
+ <button class="btn" type="submit">SUBMIT TESTIMONY</button><p id="testimonyNotice" class="notice" style="display:none"></p>
+ </form><p class="notice">All testimonies are reviewed by the church before they appear publicly. Please do not upload private or sensitive information.</p></div>
+ <div class="card"><h3>Published testimonies</h3><div id="approvedTestimonies"><p>Approved testimonies will appear here.</p></div></div></div>
+</section><section class="container" id="contact">
  <div class="section-title">
   <h2>CONTACT FULL GOSPEL MEDIA NETWORK</h2>
   <p>Connect with us, partner with us and spread the Gospel.</p>
@@ -242,4 +255,25 @@ if(chatBox&&chatCfg.url&&chatCfg.publishableKey&&window.supabase){
  load();c.channel('public-community').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},x=>add(x.new)).subscribe();
  document.getElementById('communityForm').onsubmit=async e=>{e.preventDefault();const visitor_name=name.value.trim(),message=document.getElementById('communityText').value.trim();if(visitor_name.length<2||!message)return;const {error}=await c.from('website_chat_messages').insert({room:'community',visitor_name,message,user_id:null});document.getElementById('communityNotice').style.display='block';document.getElementById('communityNotice').textContent=error?error.message:'Message sent.';if(!error)document.getElementById('communityText').value='';};
 }</script>
-</body></html>
+<script>
+(function(){
+ const cfg=window.FGM_SUPABASE_CONFIG||{};if(!window.supabase||!cfg.url||!cfg.publishableKey)return;
+ const db=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const $=id=>document.getElementById(id);
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const box=$('communityMessages');
+ if(box){
+  const name=$('communityName');name.value=localStorage.getItem('fgmCommunityName')||'';
+  function add(m){const d=document.createElement('div');d.style='padding:8px;margin:6px 0;background:#142c4c;border-radius:7px;color:white;overflow-wrap:anywhere';const who=document.createElement('b');who.textContent=(m.visitor_name||'Visitor')+' · ';const msg=document.createElement('span');msg.textContent=m.message;d.append(who,msg);box.append(d);box.scrollTop=box.scrollHeight;}
+  async function load(){const {data,error}=await db.from('website_chat_messages').select('visitor_name,message,created_at').eq('room','community').order('created_at').limit(100);if(error){box.textContent='Community chat is temporarily unavailable.';return;}box.replaceChildren();(data||[]).forEach(add);}
+  load();db.channel('public-community').on('postgres_changes',{event:'INSERT',schema:'public',table:'website_chat_messages',filter:'room=eq.community'},x=>add(x.new)).subscribe();
+  $('communityForm').onsubmit=async e=>{e.preventDefault();const visitor_name=name.value.trim(),message=$('communityText').value.trim();if(visitor_name.length<2||!message)return;localStorage.setItem('fgmCommunityName',visitor_name);const {error}=await db.from('website_chat_messages').insert({room:'community',visitor_name,message,user_id:null});$('communityNotice').style.display='block';$('communityNotice').textContent=error?error.message:'Message sent.';if(!error)$('communityText').value='';};
+ }
+ const tf=$('testimonyForm');
+ if(tf){
+  async function loadApproved(){const host=$('approvedTestimonies');const {data,error}=await db.from('testimony_submissions').select('id,author_name,body,media_path,media_type,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(30);if(error){host.textContent='Published testimonies are temporarily unavailable.';return;}host.replaceChildren();if(!data?.length){host.textContent='No testimonies have been published yet.';return;}for(const t of data){const card=document.createElement('article');card.className='card';const title=document.createElement('h3');title.textContent=t.author_name;card.append(title);if(t.body){const p=document.createElement('p');p.textContent=t.body;card.append(p);}if(t.media_path){const {data:file}=await db.storage.from('testimony-media').createSignedUrl(t.media_path,3600);if(file?.signedUrl){let media;if(t.media_type==='image'){media=document.createElement('img');media.style='max-width:100%;border-radius:8px';media.alt='Testimony image';}else{media=document.createElement(t.media_type==='audio'?'audio':'video');media.controls=true;media.style='width:100%';}media.src=file.signedUrl;card.append(media);}}host.append(card);}}
+  loadApproved();
+  tf.onsubmit=async e=>{e.preventDefault();const btn=tf.querySelector('button[type=submit]');btn.disabled=true;const notice=$('testimonyNotice');notice.style.display='block';notice.textContent='Submitting your testimony...';let media_path=null,media_type=null;const file=$('testimonyFile').files[0];try{if(file){if(file.size>25*1024*1024)throw new Error('Please choose a file smaller than 25 MB.');const mime=file.type;if(mime.startsWith('image/'))media_type='image';else if(mime.startsWith('audio/'))media_type='audio';else if(mime.startsWith('video/'))media_type='video';else throw new Error('Please choose a supported image, audio or video file.');const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';media_path='incoming/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('testimony-media').upload(media_path,file,{contentType:mime,upsert:false});if(uploadError)throw uploadError;}const {data:{user}}=await db.auth.getUser();const body=$('testimonyBody').value.trim();if(!body&&!media_path)throw new Error('Please write your testimony or attach a media file.');const {error}=await db.from('testimony_submissions').insert({user_id:user?.id||null,author_name:$('testimonyName').value.trim(),body:body||null,media_path,media_type,status:'pending'});if(error)throw error;notice.textContent='Thank you. Your testimony has been received and is awaiting church approval.';tf.reset();}catch(err){notice.textContent=err.message||'Submission failed. Please try again.';}finally{btn.disabled=false;}};
+ }
+})();
+</script></body></html>
