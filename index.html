@@ -229,12 +229,12 @@ async function installFGMNApp() {
  <button class="btn" type="submit">SEND PRAYER REQUEST</button><p id="prayerNotice" class="notice" style="display:none"></p></form></div>
  <div class="card"><div class="icon">🙏</div><h3>We are standing with you in prayer</h3><p>Our authorised church team will receive your request and mark it as prayed for after prayer has taken place.</p></div></div></section>
 <section class="container" id="ministryServices"><div class="section-title"><h2>GIVING & MINISTRY SERVICES</h2><p>More ways to support and connect with Full Gospel Bethel Family.</p></div><div class="grid">
-<div class="card"><div class="icon">🎁</div><h3>Church Offering</h3><p>Online offering contributions.</p><span class="btn outline">COMING SOON</span></div>
-<div class="card"><div class="icon">💛</div><h3>Tithe</h3><p>Secure online tithe contributions.</p><span class="btn outline">COMING SOON</span></div>
-<div class="card"><div class="icon">🤝</div><h3>Partner Contributions</h3><p>Support the ministry through monthly partnership.</p><a class="btn outline" href="partners/">PARTNER REGISTRATION</a><p>Payments: COMING SOON</p></div>
-<div class="card"><div class="icon">✉️</div><h3>Private Partner–Pastor Messaging</h3><p>Private conversations with appointed pastors.</p><span class="btn outline">COMING SOON</span></div>
-<div class="card"><div class="icon">⛪</div><h3>Pastor Appointments</h3><p>Pastors appointed by church administrators.</p><span class="btn outline">COMING SOON</span></div>
-<div class="card"><div class="icon">🔔</div><h3>App Notifications</h3><p>Updates and private message notifications.</p><span class="btn outline">COMING SOON</span></div>
+<div class="card" data-feature="offerings"><div class="icon">🎁</div><h3>Church Offering</h3><p>Online offering contributions.</p><span class="btn outline">COMING SOON</span></div>
+<div class="card" data-feature="tithes"><div class="icon">💛</div><h3>Tithe</h3><p>Secure online tithe contributions.</p><span class="btn outline">COMING SOON</span></div>
+<div class="card" data-feature="partner_payments"><div class="icon">🤝</div><h3>Partner Contributions</h3><p>Support the ministry through monthly partnership.</p><a class="btn outline" href="partners/">PARTNER REGISTRATION</a><p>Payments: COMING SOON</p></div>
+<div class="card" data-feature="pastor_messaging"><div class="icon">✉️</div><h3>Private Partner–Pastor Messaging</h3><p>Private conversations with appointed pastors.</p><span class="btn outline">COMING SOON</span></div>
+<div class="card" data-feature="pastor_appointments"><div class="icon">⛪</div><h3>Pastor Appointments</h3><p>Pastors appointed by church administrators.</p><span class="btn outline">COMING SOON</span></div>
+<div class="card" data-feature="push_notifications"><div class="icon">🔔</div><h3>App Notifications</h3><p>Updates and private message notifications.</p><span class="btn outline">COMING SOON</span></div>
 </div></section><section class="container" id="testimonies">
  <div class="section-title"><h2>SHARE YOUR TESTIMONY</h2><p>Tell us what God has done in your life. You may submit written words, a picture, an audio recording or a video.</p></div>
  <div class="grid"><div class="card"><form id="testimonyForm">
@@ -273,6 +273,8 @@ document.getElementById("year").textContent=new Date().getFullYear();
 const cfg=window.FGM_SUPABASE_CONFIG||{};
 if(cfg.url&&cfg.publishableKey&&window.supabase){
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey),host=document.getElementById("publicContent");
+ client.from("site_feature_settings").select("feature_key,enabled").then(({data})=>{(data||[]).forEach(f=>{const card=document.querySelector('[data-feature="'+f.feature_key+'"]');if(card)card.hidden=!f.enabled;});});
+
  function addText(tag,value,cls){const el=document.createElement(tag);el.textContent=value||"";if(cls)el.className=cls;return el;}
  async function loadPublicContent(){const {data,error}=await client.from("network_content").select("*").eq("published",true).order("created_at",{ascending:false}).limit(30);if(error||!data)return;host.replaceChildren();if(!data.length){host.append(addText("p","New ministry updates and scriptures will be shared here soon.","card"));return;}data.forEach(item=>{const card=document.createElement("article");card.className="card";if(item.media_url&&item.content_type==="image"){const img=document.createElement("img");img.src=item.media_url;img.alt=item.title||"Ministry photograph";img.style="width:100%;border-radius:7px;object-fit:cover;max-height:360px";card.append(img);}if(item.media_url&&item.content_type==="video"){const v=document.createElement("video");v.src=item.media_url;v.controls=true;v.playsInline=true;v.style="width:100%;border-radius:7px";card.append(v);}if(item.content_type==="youtube"&&item.media_url){const a=document.createElement("a");a.href=item.media_url;a.target="_blank";a.rel="noopener";a.className="btn";a.textContent="WATCH VIDEO";card.append(a);}card.append(addText("h3",item.title));if(item.content_type==="scripture")card.append(addText("strong",item.body));else if(item.body)card.append(addText("p",item.body));card.append(addText("small",new Date(item.created_at).toLocaleDateString()));host.append(card);});}
  loadPublicContent();
