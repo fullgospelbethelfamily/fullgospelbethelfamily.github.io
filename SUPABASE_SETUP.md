@@ -6,7 +6,7 @@ The GitHub website includes the presenter registration/sign-in interface and bro
 ## 1. Install or update the database
 1. Open the Supabase project.
 2. Choose **SQL Editor** → **New query**.
-3. Open [supabase/schema.sql](https://github.com/myafamyworld-isanco/Full-Gospel-Media-Network-/blob/main/supabase/schema.sql).
+3. Open [supabase/schema.sql](https://github.com/fullgospelbethelfamily/fullgospelbethelfamily.github.io/blob/main/supabase/schema.sql).
 4. Copy the entire SQL file into SQL Editor and press **Run**.
 5. Confirm the query completes successfully. The script is safe to re-run and upgrades the earlier starter schema.
 
@@ -65,7 +65,7 @@ The website now includes the administrator content centre interface. It becomes 
 
 ## 5. Administrator content centre
 After completing the SQL setup and signing in as an approved administrator:
-1. Open the [Network Control Centre](https://myafamyworld-isanco.github.io/Full-Gospel-Media-Network-/#presenter-portal).
+1. Open the [Network Control Centre](##presenter-portal).
 2. Sign in with the administrator email and password.
 3. Scroll to **Network Content Centre** below Presenter Applications.
 4. Select Announcement, Daily Scripture, Picture, Video Upload or YouTube Video Link.
