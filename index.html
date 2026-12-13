@@ -97,7 +97,32 @@ button:disabled {opacity:.55;cursor:not-allowed}
 @media (max-width:1050px){.nav{flex-wrap:wrap;justify-content:center}.brand{justify-content:center}nav{flex-wrap:wrap;justify-content:center}}
 @media (max-width:600px){.nav{padding:8px 12px;gap:8px}.brand img{width:58px;height:58px}.brand{font-size:13px}nav{gap:7px}nav a{font-size:11px;padding:6px 4px}.hero{padding:52px 16px 48px}.container{padding:32px 16px}}
 
-.public-nav{display:flex;gap:clamp(10px,2vw,24px);align-items:center;justify-content:flex-end;flex-wrap:wrap}.public-nav a{font-size:14px;font-weight:700;padding:8px 2px}.public-nav a:hover{color:var(--gold)}@media(max-width:700px){.nav{flex-wrap:wrap;justify-content:center}.public-nav{justify-content:center}}</style></head><body>
+.public-nav{display:flex;gap:clamp(10px,2vw,24px);align-items:center;justify-content:flex-end;flex-wrap:wrap}.public-nav a{font-size:14px;font-weight:700;padding:8px 2px}.public-nav a:hover{color:var(--gold)}@media(max-width:700px){.nav{flex-wrap:wrap;justify-content:center}.public-nav{justify-content:center}}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Full Gospel"><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("App setup:", err)));
+}
+let fgmInstallPrompt;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  fgmInstallPrompt = event;
+  const button = document.getElementById("fgmInstallApp");
+  if (button) button.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  const button = document.getElementById("fgmInstallApp");
+  if (button) button.hidden = true;
+  fgmInstallPrompt = null;
+});
+async function installFGMNApp() {
+  if (!fgmInstallPrompt) {
+    alert("To install: open Chrome menu (⋮) and choose Install app or Add to Home screen.");
+    return;
+  }
+  fgmInstallPrompt.prompt();
+  await fgmInstallPrompt.userChoice;
+  fgmInstallPrompt = null;
+}
+</script></head><body>
 <header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="member-chat/">Private Chat</a><a href="#testimonies">Testimonies</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
 <section class="hero" id="home">
  <div class="eyebrow">CHRISTIAN TELEVISION • RADIO • DIGITAL MINISTRY</div>
@@ -260,4 +285,4 @@ if(cfg.url&&cfg.publishableKey&&window.supabase){
   tf.onsubmit=async e=>{e.preventDefault();const btn=tf.querySelector('button[type=submit]');btn.disabled=true;const notice=$('testimonyNotice');notice.style.display='block';notice.textContent='Submitting your testimony...';let media_path=null,media_type=null;const file=$('testimonyFile').files[0];try{if(file){if(file.size>25*1024*1024)throw new Error('Please choose a file smaller than 25 MB.');const mime=file.type;if(mime.startsWith('image/'))media_type='image';else if(mime.startsWith('audio/'))media_type='audio';else if(mime.startsWith('video/'))media_type='video';else throw new Error('Please choose a supported image, audio or video file.');const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';media_path='incoming/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('testimony-media').upload(media_path,file,{contentType:mime,upsert:false});if(uploadError)throw uploadError;}const {data:{user}}=await db.auth.getUser();const body=$('testimonyBody').value.trim();if(!body&&!media_path)throw new Error('Please write your testimony or attach a media file.');const {error}=await db.from('testimony_submissions').insert({user_id:user?.id||null,author_name:$('testimonyName').value.trim(),body:body||null,media_path,media_type,status:'pending'});if(error)throw error;notice.textContent='Thank you. Your testimony has been received and is awaiting church approval.';tf.reset();}catch(err){notice.textContent=err.message||'Submission failed. Please try again.';}finally{btn.disabled=false;}};
  }
 })();
-</script></body></html>
+</script><button id="fgmInstallApp" hidden onclick="installFGMNApp()" style="position:fixed;right:16px;bottom:18px;z-index:9999;background:#f2c51d;color:#21002f;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 4px 18px #0005">Install App</button></body></html>
