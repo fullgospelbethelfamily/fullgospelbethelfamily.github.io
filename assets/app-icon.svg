@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#21002f"/>
+<circle cx="256" cy="246" r="174" fill="none" stroke="#f2c51d" stroke-width="18"/>
+<circle cx="256" cy="246" r="151" fill="none" stroke="#f2c51d" stroke-width="5"/>
+<path d="M256 116v252M198 194h116" stroke="#f2c51d" stroke-width="24" stroke-linecap="round"/>
+<path d="M146 356h220" stroke="#f2c51d" stroke-width="10" stroke-linecap="round"/>
+<text x="256" y="405" text-anchor="middle" font-family="Georgia,serif" font-size="35" font-weight="bold" fill="#fff">FULL GOSPEL</text>
+<text x="256" y="444" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" letter-spacing="2" fill="#f2c51d">BETHEL FAMILY</text>
+</svg>
