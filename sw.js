@@ -1,5 +1,5 @@
 const CACHE_NAME = "fgmn-app-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/assets/full-gospel-logo.webp"];
+const APP_SHELL = ["/", "/manifest.webmanifest", "/assets/app-icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -24,8 +24,8 @@ self.addEventListener("push", event => {
   const title = data.title || "Full Gospel Media Network";
   const options = {
     body: data.body || "You have received a new message.",
-    icon: "/assets/full-gospel-logo.webp",
-    badge: "/assets/full-gospel-logo.webp",
+    icon: "/assets/app-icon.svg",
+    badge: "/assets/app-icon.svg",
     tag: data.tag || "fgmn-message",
     renotify: true,
     data: { url: data.url || "/member-chat/" }
