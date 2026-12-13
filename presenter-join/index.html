@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Presenter Application | Full Gospel Media Network</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--wine:#571d3d;--plum:#321d3d;--gold:#d5ad58;--cream:#faf8f4;--ink:#292431;--muted:#77717d;--line:#e9e3e8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#321d3d,#642345);min-height:100vh;padding:24px;font:15px Arial,sans-serif;color:var(--ink);display:grid;place-items:center}
+.card{width:min(540px,100%);background:#fff;border-radius:22px;padding:30px;box-shadow:0 20px 70px #170b1d55}
+.brand{text-align:center;margin-bottom:22px}.brand img{width:82px;height:82px;object-fit:contain}.brand h1{font-family:Georgia,serif;color:var(--wine);font-size:25px;margin:8px 0}.brand p{color:var(--muted);font-size:13px;margin:0}
+h2{font:700 22px Georgia,serif;color:var(--plum);margin:0 0 8px}.intro{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 18px}
+.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;font-weight:700;color:#665d69}.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit}.field input:focus{outline:2px solid #d5ad5855;border-color:var(--gold)}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;background:var(--wine);color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:18px}.btn:disabled{opacity:.6;cursor:wait}
+.note{font-size:12px;color:var(--muted);line-height:1.55}.message{display:none;padding:13px;border-radius:10px;margin:15px 0;font-size:13px;line-height:1.55;background:#f6edf2;color:var(--wine)}.message.show{display:block}.message.error{background:#fae9ec;color:#a83d4d}
+a{color:var(--wine);font-weight:700}.links{text-align:center;margin-top:18px;font-size:13px}.fine{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="brand"><img src="../assets/full-gospel-logo.webp" onerror="this.style.display='none'" alt="Full Gospel Church logo"><h1>Full Gospel Media Network</h1><p>FULL GOSPEL CHURCH · BETHEL FAMILY</p></div>
+ <h2>Presenter registration</h2>
+ <p class="intro">Complete this form to request a presenter account. Your registration will be reviewed by the network administrator. Creating an account does not automatically grant presenter access.</p>
+ <form id="joinForm">
+  <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" maxlength="100" required placeholder="Enter your full name"></div>
+  <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="e.g. 07X XXX XXXX"></div>
+  <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="Enter your email address"></div>
+  <div class="field"><label for="password">Create password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+  <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter the same password again"></div>
+  <button class="btn" id="submitBtn" type="submit">Submit presenter application</button>
+ </form>
+ <div id="message" class="message" role="status" aria-live="polite"></div>
+ <p class="note fine">After submitting, check your email if an address-confirmation message is sent. Your account will remain pending until an administrator approves it. Never share your password with anyone.</p>
+ <div class="links"><a href="../management/">Presenter / administrator sign in</a> · <a href="../">Church website</a></div>
+</main>
+<script>
+const SUPABASE_URL='https://nbhhrfqpjaviodvmqbst.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5iaGhyZnFwamF2aW9kdm1xYnN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDkwODMsImV4cCI6MjExMjY4NTA4M30.gO-m8vC848MGTQNR1IwEidSXmye1pJnLZhlDPQ-Ox1c';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const form=document.getElementById('joinForm'),button=document.getElementById('submitBtn'),message=document.getElementById('message');
+function show(text,isError=false){message.textContent=text;message.className='message show'+(isError?' error':'');}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();message.className='message';
+ const fullName=document.getElementById('fullName').value.trim();
+ const phone=document.getElementById('phone').value.trim();
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const confirm=document.getElementById('confirmPassword').value;
+ if(password!==confirm){show('The passwords do not match. Please check and try again.',true);return;}
+ if(password.length<8){show('Please use a password with at least 8 characters.',true);return;}
+ button.disabled=true;button.textContent='Submitting application…';
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,password,
+   options:{
+    data:{full_name:fullName,phone},
+    emailRedirectTo:window.location.origin+'/management/'
+   }
+  });
+  if(error)throw error;
+  form.reset();
+  if(data.session){
+   show('Your registration has been received. Your presenter account is PENDING APPROVAL. You can sign in to the private portal after the administrator approves your account.');
+  }else{
+   show('Your registration has been received. Please check your email for an address-confirmation message if requested. Your presenter account will remain PENDING APPROVAL until the administrator approves it. After confirmation and approval, sign in through the private portal.');
+  }
+  button.textContent='Application submitted'; 
+ }catch(err){
+  show(err.message||'We could not submit your application. Please try again or contact the church.',true);
+  button.disabled=false;button.textContent='Submit presenter application';
+ }
+});
+</script>
+</body>
+</html>
