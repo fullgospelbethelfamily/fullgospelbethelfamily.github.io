@@ -1,6 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Partners | Full Gospel Bethel Family</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><style>
 body{margin:0;background:#faf8f4;color:#292431;font:15px Arial}header{background:#321d3d;color:white;padding:18px 5%;display:flex;justify-content:space-between}a{color:#d5ad58}main{max-width:900px;margin:28px auto;padding:0 16px}.hero,.panel{background:white;padding:22px;border-radius:14px;margin-bottom:16px;border:1px solid #e9e3e8}.hero{background:linear-gradient(130deg,#321d3d,#642345);color:white}.hero h1{color:#d5ad58}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select{padding:12px;border:1px solid #ddd;border-radius:8px}button{background:#571d3d;color:white;border:0;border-radius:8px;padding:12px 15px;font-weight:bold}button.light{background:#eee7ed;color:#571d3d}.status{padding:12px;background:#fbf2dc;border-radius:8px;margin-top:10px}.hidden{display:none!important}.chat{height:280px;overflow:auto;background:#faf8f4;border:1px solid #ddd;padding:10px;margin:10px 0}.bubble{padding:8px;background:#eee7ed;border-radius:8px;margin:6px 0;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row input{flex:1;min-width:0;padding:10px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #ddd;font-size:12px}
-</style></head><body><header><b>FULL GOSPEL CHURCH · BETHEL FAMILY</b><a href="../">← Public website</a></header><main>
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#21002f"><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("App setup:", err)));
+}
+let fgmInstallPrompt;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  fgmInstallPrompt = event;
+  const button = document.getElementById("fgmInstallApp");
+  if (button) button.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  const button = document.getElementById("fgmInstallApp");
+  if (button) button.hidden = true;
+  fgmInstallPrompt = null;
+});
+async function installFGMNApp() {
+  if (!fgmInstallPrompt) {
+    alert("To install: open Chrome menu (⋮) and choose Install app or Add to Home screen.");
+    return;
+  }
+  fgmInstallPrompt.prompt();
+  await fgmInstallPrompt.userChoice;
+  fgmInstallPrompt = null;
+}
+</script></head><body><header><b>FULL GOSPEL CHURCH · BETHEL FAMILY</b><a href="../">← Public website</a></header><main>
 <section class="hero"><h1>PARTNERS SECTION 🔒</h1><p>Exclusive church updates, partner services and communication with pastors.</p><b>Only verified active partners can access private content and pastor chat.</b></section>
 <div id="auth" class="grid"><section class="panel"><h2>Register as a partner</h2><p>PayFast will be connected later. Registration now records your monthly commitment; access stays locked until payment is verified.</p><form id="signup"><div class="field">Full name<input id="fullName" required></div><div class="field">Phone<input id="phone" required></div><div class="field">Email<input id="newEmail" type="email" required></div><div class="field">Monthly amount<select id="amount"><option value="200">R200</option><option value="300">R300</option><option value="500">R500</option><option value="1000">R1,000</option><option value="2000">R2,000</option></select></div><div class="field">Password<input id="newPassword" type="password" minlength="8" required></div><button>REGISTER</button></form><p id="signupMsg" class="status hidden"></p></section>
 <section class="panel"><h2>Partner login</h2><form id="login"><div class="field">Email<input id="email" type="email" required></div><div class="field">Password<input id="password" type="password" required></div><button>SIGN IN</button></form><p id="loginMsg" class="status hidden"></p></section></div>
