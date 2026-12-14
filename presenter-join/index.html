@@ -54,7 +54,7 @@ form.addEventListener('submit',async e=>{
   const {data,error}=await db.auth.signUp({
    email,password,
    options:{
-    data:{full_name:fullName,phone},
+    data:{full_name:fullName,phone,account_type:'presenter'},
     emailRedirectTo:window.location.origin+'/management/'
    }
   });
