@@ -21,7 +21,7 @@
 @media(max-width:700px){.contacts-layout{grid-template-columns:1fr}.contacts-box{padding:10px}.contact-list{max-height:190px}.chat{height:52vh;min-height:300px}.call-stage video{height:130px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#21002f"><script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("App setup:", err)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", {updateViaCache: "none"}).catch(err => console.warn("App setup:", err)));
 }
 let fgmInstallPrompt;
 window.addEventListener("beforeinstallprompt", event => {
