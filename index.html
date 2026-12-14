@@ -107,6 +107,73 @@ button:disabled {opacity:.55;cursor:not-allowed}
 .fgm-chat-float .chat-symbol{font-size:23px;line-height:1}
 .fgm-chat-float:focus-visible,.entry-choice a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:600px){.entry-choice{padding:13px 12px}.entry-choice-actions{gap:7px}.entry-choice .btn{font-size:12px;padding:10px 13px}.fgm-chat-float{right:12px;bottom:82px;padding:11px 14px;font-size:13px}}
+
+/* Modern welcome-first layout */
+:root{--navy:#21002f;--plum:#4b073d;--gold:#f2c51d;--cream:#fff9e8;--muted:#d8cddd;--panel:#32123d}
+html{scroll-behavior:smooth}
+body{background:#160020;color:#fff}
+.site-header{position:sticky;top:0;z-index:100;background:rgba(28,0,38,.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,197,29,.55);box-shadow:0 8px 30px #0005}
+.site-nav{max-width:1180px;margin:auto;min-height:68px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.site-brand{display:flex;align-items:center;gap:11px;color:var(--gold);font-size:13px;line-height:1.25;font-weight:800;letter-spacing:.5px}
+.site-brand img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:50%;padding:3px;box-shadow:0 0 0 1px var(--gold)}
+.menu-toggle{border:1px solid rgba(242,197,29,.65);background:#3a1644;color:#fff;border-radius:10px;padding:10px 15px;font-weight:800;cursor:pointer}
+.site-menu{display:none;position:absolute;top:68px;left:0;right:0;background:#26002f;border-bottom:1px solid var(--gold);padding:14px max(18px,calc((100% - 1180px)/2));box-shadow:0 16px 24px #0006}
+.site-menu.is-open{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.site-menu a{padding:10px 12px;border-radius:8px;background:#3b1745;color:#fff;font-size:13px;font-weight:700}
+.site-menu a:hover{background:var(--gold);color:#21002f}
+.hero{padding:clamp(38px,7vw,76px) 18px;background:radial-gradient(circle at 75% 20%,#71315e 0,#4b073d 35%,#21002f 78%);border:0}
+.hero-inner{max-width:1120px;margin:auto;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:34px;text-align:left}
+.hero-copy .eyebrow{color:#ffe58a;font-weight:800;letter-spacing:2px}
+.hero h1{font-size:clamp(34px,5.5vw,60px);margin:12px 0 8px;line-height:1.05}
+.hero h3{font-size:clamp(17px,2.4vw,23px);font-weight:600;color:#fff1c1;margin:8px 0}
+.hero p{margin:14px 0;color:#f3eaf5;max-width:620px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero-actions .btn{margin:0}
+.pastor-welcome-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,226,150,.45);border-radius:20px;padding:14px;box-shadow:0 20px 50px #0004}
+.pastor-image-placeholder{min-height:260px;border-radius:13px;background:linear-gradient(145deg,#f6e8cf,#b99b78 48%,#4b073d);display:flex;align-items:center;justify-content:center;text-align:center;color:#351238;padding:22px;font-weight:800}
+.pastor-image-placeholder .placeholder-inner{background:#fff9e8d9;border-radius:14px;padding:16px;max-width:230px}
+.pastor-image-placeholder .placeholder-inner span{display:block;font-size:38px;margin-bottom:6px}
+.pastor-caption{text-align:center;color:#fff1c1;font-size:12px;margin:10px 0 0}
+.section-directory{max-width:1120px;margin:0 auto;padding:34px 18px 42px}
+.directory-heading{text-align:center;margin-bottom:22px}
+.directory-heading h2{color:var(--gold);margin:0 0 6px;font-size:clamp(22px,4vw,30px)}
+.directory-heading p{margin:0;color:#ddcfe1;font-size:14px}
+.directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.directory-link{min-height:104px;border:1px solid #704b75;background:linear-gradient(145deg,#3b1745,#25102f);border-radius:14px;padding:17px 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px;transition:transform .18s,border-color .18s}
+.directory-link:hover{transform:translateY(-3px);border-color:var(--gold)}
+.directory-link .directory-icon{font-size:25px}
+.directory-link strong{color:#fff;font-size:14px}
+.directory-link small{color:#d9c9dc;font-size:11px}
+.container{display:none}
+.container.is-open{display:block;max-width:1120px;padding:38px 18px;margin:0 auto;min-height:300px}
+.container .section-title h2{color:var(--gold)}
+.container .card{background:#32123d;border-color:#704b75}
+.container .card p{color:#eadfeb}
+.container .notice{background:#291033;color:#f5eaf5}
+.section-close-row{display:flex;justify-content:flex-end;margin:0 auto 12px;max-width:1120px;padding:0 18px}
+.section-close{background:transparent;color:#ffe58a;border:1px solid #98709c;border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer}
+.bible-panel .bible-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.bible-panel select{background:#1d0926;border:1px solid #8c6b91}
+.bible-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.bible-toolbar button,.bible-link-button{background:var(--gold);color:#21002f;border:0;border-radius:8px;padding:10px 14px;font-weight:800;cursor:pointer}
+.bible-reader{background:#fffaf0;color:#27162a;border-radius:14px;padding:clamp(16px,3vw,28px);line-height:1.9;box-shadow:0 12px 35px #0003}
+.bible-reader h3{color:#4b073d;margin-top:0}
+.bible-verse{display:block;padding:7px 9px;border-radius:7px;color:#2a1b2c;cursor:pointer}
+.bible-verse:hover,.bible-verse.is-selected{background:#f4e5b7}
+.bible-verse sup{font-weight:800;color:#7b4c00;margin-right:7px}
+.bible-note{font-size:12px;color:#e0d0e3}
+.sa-bible-note{background:#f9edc7;color:#311b32;border-radius:12px;padding:18px;line-height:1.6}
+.sa-bible-note a{color:#4b073d;text-decoration:underline;font-weight:800}
+.site-footer{background:#100016;border-top:1px solid var(--gold);padding:28px 18px 24px;text-align:center;color:#d9c9dc}
+.footer-inner{max-width:1120px;margin:auto}
+.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.footer-links a{font-size:12px;color:#fff1c1;border:1px solid #5b3b61;border-radius:999px;padding:7px 11px}
+.footer-links a:hover{background:var(--gold);color:#21002f}
+.footer-inner strong{color:var(--gold)}
+.fgm-chat-float{bottom:18px}
+@media(max-width:760px){.hero-inner{grid-template-columns:1fr;gap:22px}.hero-copy{text-align:center}.hero-copy p{margin-left:auto;margin-right:auto}.hero-actions{justify-content:center}.pastor-image-placeholder{min-height:210px}.site-menu{top:64px}.site-nav{min-height:64px}.container.is-open{padding:28px 14px}.directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){.directory-grid{grid-template-columns:1fr}.site-brand{font-size:11px}.site-brand img{width:42px;height:42px}}
+
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Full Gospel"><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", {updateViaCache: "none"}).catch(err => console.warn("App setup:", err)));
@@ -133,19 +200,35 @@ async function installFGMNApp() {
   fgmInstallPrompt = null;
 }
 </script></head><body>
-<header><div class="nav"><div class="brand"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Church Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></div><nav class="public-nav"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="member-chat/">Private Chat</a><a href="#testimonies">Testimonies</a><a href="#prayerRequests">Prayer Requests 🙏</a><a href="#meetPastors">Meet Pastors</a><a href="partners/">Partners 🔒</a><a href="#contact">Contact</a></nav></div></header>
-<section class="entry-choice" aria-label="Choose how to enter the church website">
- <p><strong>Welcome to Full Gospel Bethel Family.</strong> You are welcome to explore as a visitor or join our church community as a registered member.</p>
- <div class="entry-choice-actions"><a class="btn outline" href="#home">CONTINUE AS VISITOR</a><a class="btn" href="member-chat/#auth">REGISTER / SIGN IN</a></div>
-</section>
-<section class="hero" id="home">
- <div class="eyebrow">CHRISTIAN TELEVISION • RADIO • DIGITAL MINISTRY</div>
- <h1>FULL GOSPEL<br><span class="gold">CHURCH</span></h1>
- <h3>Broadcasting the Gospel to the World</h3>
- <p>A platform dedicated to spreading the Word of God through television, gospel music, preaching, worship, testimonies and Christian media.</p>
- <a class="btn" href="#live">WATCH LIVE</a>
- <a class="btn outline" href="#contact">CONTACT US</a>
-</section>
+<header class="site-header"><div class="site-nav"><a class="site-brand" href="#home" aria-label="Full Gospel Bethel Family home"><img src="assets/full-gospel-logo.webp" alt="Full Gospel Bethel Family logo"><span>FULL GOSPEL CHURCH<br>BETHEL FAMILY</span></a><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteMenu">☰ MENU</button></div><nav class="site-menu" id="siteMenu" aria-label="Main menu"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="member-chat/">Private Member Chat</a><a href="#bible">Read the Bible</a><a href="#prayerRequests">Prayer Requests</a><a href="#meetPastors">Meet Pastors</a><a href="partners/">Partners</a><a href="#testimonies">Testimonies</a><a href="#contact">Contact</a></nav></header>
+
+<section class="hero" id="home"><div class="hero-inner"><div class="hero-copy"><div class="eyebrow">FAITH • FELLOWSHIP • THE WORD</div><h1>WELCOME TO<br><span class="gold">FULL GOSPEL</span></h1><h3>Bethel Family</h3><p>A warm welcome to our church family. We invite you to worship with us, grow in God's Word and stay connected with our ministry wherever you are.</p><p>Explore our broadcasts, sermons, church updates and member community using the menu below.</p><div class="hero-actions"><a class="btn" href="#live">WATCH LIVE</a><a class="btn outline" href="#bible">READ THE BIBLE</a><a class="btn outline" href="member-chat/#auth">JOIN OUR COMMUNITY</a></div></div><div class="pastor-welcome-card"><div class="pastor-image-placeholder"><div class="placeholder-inner"><span>⛪</span>Pastors' welcome photograph<br><small>Official church photo to be added</small></div></div><p class="pastor-caption">A welcome from the pastoral team of Full Gospel Bethel Family</p></div></div></section>
+<section class="section-directory" id="sectionDirectory"><div class="directory-heading"><h2>Explore Our Church</h2><p>Choose a section to open it. The rest of the website stays neatly tucked away.</p></div><div class="directory-grid">
+<a class="directory-link" href="#live"><span class="directory-icon">📺</span><strong>Live TV</strong><small>Watch our broadcasts</small></a>
+<a class="directory-link" href="#replays"><span class="directory-icon">🎙️</span><strong>Sermons</strong><small>Messages and replays</small></a>
+<a class="directory-link" href="#audio"><span class="directory-icon">🎵</span><strong>Gospel Audio</strong><small>Music and radio</small></a>
+<a class="directory-link" href="#gallery"><span class="directory-icon">📸</span><strong>Gallery</strong><small>Church memories</small></a>
+<a class="directory-link" href="#networkUpdates"><span class="directory-icon">📰</span><strong>Updates</strong><small>News and scripture</small></a>
+<a class="directory-link" href="#communityChat"><span class="directory-icon">💬</span><strong>Community Chat</strong><small>Public conversations</small></a>
+<a class="directory-link" href="member-chat/"><span class="directory-icon">🔒</span><strong>Private Chat</strong><small>Members only</small></a>
+<a class="directory-link" href="#bible"><span class="directory-icon">📖</span><strong>Holy Bible</strong><small>Choose language and version</small></a>
+<a class="directory-link" href="#prayerRequests"><span class="directory-icon">🙏</span><strong>Prayer Requests</strong><small>Share a request</small></a>
+<a class="directory-link" href="#meetPastors"><span class="directory-icon">⛪</span><strong>Meet Pastors</strong><small>Pastoral team</small></a>
+<a class="directory-link" href="partners/"><span class="directory-icon">🤝</span><strong>Partners</strong><small>Support the ministry</small></a>
+<a class="directory-link" href="#testimonies"><span class="directory-icon">✨</span><strong>Testimonies</strong><small>Share what God has done</small></a>
+<a class="directory-link" href="#contact"><span class="directory-icon">☎️</span><strong>Contact Us</strong><small>Connect with the church</small></a>
+</div></section>
+<section class="container bible-panel" id="bible"><div class="section-title"><h2>📖 HOLY BIBLE</h2><p>Choose a language, Bible version, book and chapter. Select any verse to highlight it.</p></div>
+<div class="card"><div class="bible-controls"><label>Language<select id="bibleLanguage"><option value="English">English</option><option value="Afrikaans">Afrikaans</option><option value="Sepedi">Sepedi</option><option value="Sesotho">Sesotho</option><option value="Setswana">Setswana</option><option value="isiZulu">isiZulu</option><option value="isiXhosa">isiXhosa</option><option value="isiNdebele">isiNdebele</option><option value="Siswati">Siswati</option><option value="Tshivenda">Tshivenda</option><option value="itsonga">Xitsonga</option></select></label>
+<label id="bibleVersionWrap">Bible version<select id="bibleVersion"><option value="KJV">King James Version (KJV)</option><option value="WEB">World English Bible (WEB)</option></select></label>
+<label id="bibleBookWrap">Book<select id="bibleBook"><option value="">Loading books…</option></select></label>
+<label id="bibleChapterWrap">Chapter<select id="bibleChapter"><option value="1">1</option></select></label>
+<label id="bibleVerseWrap">Jump to verse<select id="bibleVerse"><option value="">Select verse</option></select></label></div>
+<div id="saBibleNote" class="sa-bible-note" hidden><strong>Read the Bible in your South African language.</strong><p>The Bible Society of South Africa's BibleSA platform provides Bible reading in 11 South African languages, with available translations, comparison tools and other study features.</p><a href="https://www.biblesa.co.za/" target="_blank" rel="noopener">OPEN OFFICIAL BIBLESA READER ↗</a></div>
+<div id="bibleStatus" class="notice" role="status">Loading Bible books. Please wait…</div>
+<div class="bible-toolbar"><button type="button" id="biblePrev">← Previous chapter</button><button type="button" id="bibleNext">Next chapter →</button></div>
+<div id="bibleReader" class="bible-reader" aria-live="polite"><p>Choose a Bible book and chapter to begin reading.</p></div>
+<p class="bible-note">English KJV and WEB reading is provided through the Bolls Bible API. South African language readers are linked to BibleSA, the official Bible Society of South Africa digital platform.</p></div></section>
 <section class="container" id="live">
  <div class="section-title"><h2>FULL GOSPEL LIVE TV</h2><p>Watch our ministry broadcasts on YouTube and Facebook.</p></div>
  <div id="liveBroadcastNotice" class="notice">Our live broadcast links will appear here when a programme is active.</div>
@@ -265,12 +348,7 @@ async function installFGMNApp() {
    <a class="btn outline" href="https://www.instagram.com/fullgospelbethelfamily?dmpr=dWJ0d3NzbTUzMGZr" target="_blank" rel="noopener">◎ FOLLOW ON INSTAGRAM</a><a class="btn outline" href="https://www.facebook.com/profile.php?id=61597371997477" target="_blank" rel="noopener" aria-label="Follow Full Gospel Bethel Family on Facebook">f FOLLOW ON FACEBOOK</a>
   </div>
  </div>
-</section><footer>
- <strong>FULL GOSPEL MEDIA NETWORK</strong>
- <p>Broadcasting the Gospel to the World.</p>
- <p>Television • Radio • Worship • Preaching • Community</p>
- <p>© <span id="year"></span> FULL GOSPEL MEDIA NETWORK. All rights reserved.</p>
-</footer>
+</section><footer class="site-footer"><div class="footer-inner"><strong>FULL GOSPEL BETHEL FAMILY</strong><p>Faith • Fellowship • The Word of God</p><nav class="footer-links" aria-label="Footer sections"><a href="#home">Home</a><a href="#live">Live TV</a><a href="#replays">Sermons</a><a href="#audio">Gospel Audio</a><a href="#gallery">Gallery</a><a href="#networkUpdates">Updates</a><a href="#communityChat">Community Chat</a><a href="#bible">Holy Bible</a><a href="#prayerRequests">Prayer</a><a href="#meetPastors">Meet Pastors</a><a href="member-chat/">Private Chat</a><a href="partners/">Partners</a><a href="#testimonies">Testimonies</a><a href="#contact">Contact</a></nav><p>Broadcasting the Gospel to the World.</p><p>© <span id="year"></span> Full Gospel Bethel Family. All rights reserved.</p></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script>
 document.getElementById("year").textContent=new Date().getFullYear();
 const cfg=window.FGM_SUPABASE_CONFIG||{};
@@ -325,4 +403,79 @@ if(cfg.url&&cfg.publishableKey&&window.supabase){
   tf.onsubmit=async e=>{e.preventDefault();const btn=tf.querySelector('button[type=submit]');btn.disabled=true;const notice=$('testimonyNotice');notice.style.display='block';notice.textContent='Submitting your testimony...';let media_path=null,media_type=null;const file=$('testimonyFile').files[0];try{if(file){if(file.size>25*1024*1024)throw new Error('Please choose a file smaller than 25 MB.');const mime=file.type;if(mime.startsWith('image/'))media_type='image';else if(mime.startsWith('audio/'))media_type='audio';else if(mime.startsWith('video/'))media_type='video';else throw new Error('Please choose a supported image, audio or video file.');const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';media_path='incoming/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await db.storage.from('testimony-media').upload(media_path,file,{contentType:mime,upsert:false});if(uploadError)throw uploadError;}const {data:{user}}=await db.auth.getUser();const body=$('testimonyBody').value.trim();if(!body&&!media_path)throw new Error('Please write your testimony or attach a media file.');const {error}=await db.from('testimony_submissions').insert({user_id:user?.id||null,author_name:$('testimonyName').value.trim(),body:body||null,media_path,media_type,status:'pending'});if(error)throw error;notice.textContent='Thank you. Your testimony has been received and is awaiting church approval.';tf.reset();}catch(err){notice.textContent=err.message||'Submission failed. Please try again.';}finally{btn.disabled=false;}};
  }
 })();
-</script><a class="fgm-chat-float" href="member-chat/" aria-label="Open private member chat"><span class="chat-symbol" aria-hidden="true">💬</span><span>MEMBER CHAT</span></a><button id="fgmInstallApp" hidden onclick="installFGMNApp()" style="position:fixed;right:16px;bottom:18px;z-index:9999;background:#f2c51d;color:#21002f;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 4px 18px #0005">Install App</button></body></html>
+</script><a class="fgm-chat-float" href="member-chat/" aria-label="Open private member chat"><span class="chat-symbol" aria-hidden="true">💬</span><span>MEMBER CHAT</span></a><button id="fgmInstallApp" hidden onclick="installFGMNApp()" style="position:fixed;right:16px;bottom:18px;z-index:9999;background:#f2c51d;color:#21002f;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 4px 18px #0005">Install App</button>
+<script>
+(function(){
+ const menu=document.getElementById('siteMenu'),toggle=document.getElementById('menuToggle');
+ if(toggle&&menu){toggle.addEventListener('click',()=>{const open=menu.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});}
+ const panels=[...document.querySelectorAll('body > section.container')];
+ function openPanel(id,scroll=true){
+   if(id==='home'||!id){panels.forEach(p=>p.classList.remove('is-open'));history.replaceState(null,'',location.pathname+location.search);if(scroll)document.getElementById('home').scrollIntoView({behavior:'smooth'});return;}
+   const target=document.getElementById(id);if(!target||!target.classList.contains('container'))return;
+   panels.forEach(p=>p.classList.toggle('is-open',p===target));
+   if(menu)menu.classList.remove('is-open');if(toggle)toggle.setAttribute('aria-expanded','false');
+   if(scroll)target.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ document.addEventListener('click',e=>{
+   const a=e.target.closest('a[href^="#"]');if(!a)return;
+   const id=a.getAttribute('href').slice(1);
+   if(id==='home'){e.preventDefault();openPanel('home');return;}
+   const target=document.getElementById(id);
+   if(target&&target.classList.contains('container')){e.preventDefault();history.replaceState(null,'','#'+id);openPanel(id);}
+ });
+ if(location.hash){const id=decodeURIComponent(location.hash.slice(1));if(document.getElementById(id)?.classList.contains('container'))openPanel(id,false);}
+})();
+</script>
+<script>
+(function(){
+ const lang=document.getElementById('bibleLanguage'),version=document.getElementById('bibleVersion'),book=document.getElementById('bibleBook'),chapter=document.getElementById('bibleChapter'),verse=document.getElementById('bibleVerse'),reader=document.getElementById('bibleReader'),status=document.getElementById('bibleStatus'),note=document.getElementById('saBibleNote');
+ if(!lang)return;
+ const localLanguages=new Set(['Afrikaans','Sepedi','Sesotho','Setswana','isiZulu','isiXhosa','isiNdebele','Siswati','Tshivenda','itsonga']);
+ let books=[],currentVerses=[];
+ const api='https://bolls.life';
+ const setStatus=s=>{status.hidden=!s;status.textContent=s||'';};
+ function options(select,items,selected){select.replaceChildren();items.forEach(item=>{const o=document.createElement('option');o.value=String(item.value);o.textContent=item.label;select.append(o);});if(selected!==undefined)select.value=String(selected);}
+ function updateLanguage(){
+   const isLocal=localLanguages.has(lang.value);note.hidden=!isLocal;
+   ['bibleVersionWrap','bibleBookWrap','bibleChapterWrap','bibleVerseWrap'].forEach(id=>document.getElementById(id).hidden=isLocal);
+   document.getElementById('biblePrev').hidden=isLocal;document.getElementById('bibleNext').hidden=isLocal;
+   reader.hidden=isLocal;status.hidden=isLocal;
+   if(isLocal){reader.replaceChildren();return;}
+   loadBooks();
+ }
+ async function loadBooks(){
+   setStatus('Loading books…');reader.replaceChildren();
+   try{
+     const res=await fetch(api+'/get-books/'+version.value+'/');if(!res.ok)throw new Error('Bible service unavailable. Please try again later.');
+     books=await res.json();options(book,books.map(b=>({value:b.bookid,label:b.name})),books[0]?.bookid);
+     await updateChapters();
+   }catch(e){setStatus(e.message||'Unable to load Bible books.');}
+ }
+ async function updateChapters(){
+   const selected=books.find(b=>String(b.bookid)===book.value);if(!selected)return;
+   options(chapter,Array.from({length:selected.chapters},(_,i)=>({value:i+1,label:'Chapter '+(i+1)})),1);
+   await loadChapter();
+ }
+ async function loadChapter(){
+   const bookId=book.value,ch=chapter.value;if(!bookId||!ch)return;
+   setStatus('Loading '+(books.find(b=>String(b.bookid)===bookId)?.name||'Bible')+' '+ch+'…');reader.replaceChildren();
+   try{
+     const res=await fetch(api+'/get-text/'+version.value+'/'+bookId+'/'+ch+'/');if(!res.ok)throw new Error('Could not load this chapter. Please try again.');
+     currentVerses=await res.json();const h=document.createElement('h3');h.textContent=(books.find(b=>String(b.bookid)===bookId)?.name||'Bible')+' '+ch;reader.append(h);
+     options(verse,[{value:'',label:'Select verse'},...currentVerses.map(v=>({value:v.verse,label:'Verse '+v.verse}))]);
+     currentVerses.forEach(v=>{const row=document.createElement('span');row.className='bible-verse';row.id='bible-verse-'+v.verse;row.tabIndex=0;const n=document.createElement('sup');n.textContent=v.verse;const t=document.createElement('span');t.textContent=String(v.text||'').replace(/<[^>]*>/g,'');row.append(n,t);const select=()=>selectVerse(v.verse);row.addEventListener('click',select);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});reader.append(row);});
+     setStatus('');
+   }catch(e){setStatus(e.message||'Unable to load this chapter.');}
+ }
+ function selectVerse(n){document.querySelectorAll('.bible-verse.is-selected').forEach(x=>x.classList.remove('is-selected'));const row=document.getElementById('bible-verse-'+n);if(row){row.classList.add('is-selected');row.scrollIntoView({behavior:'smooth',block:'center'});verse.value=String(n);}}
+ lang.addEventListener('change',updateLanguage);
+ version.addEventListener('change',loadBooks);
+ book.addEventListener('change',updateChapters);
+ chapter.addEventListener('change',loadChapter);
+ verse.addEventListener('change',()=>{if(verse.value)selectVerse(Number(verse.value));});
+ document.getElementById('biblePrev').addEventListener('click',()=>{if(Number(chapter.value)>1){chapter.value=String(Number(chapter.value)-1);loadChapter();}});
+ document.getElementById('bibleNext').addEventListener('click',()=>{const b=books.find(x=>String(x.bookid)===book.value);if(b&&Number(chapter.value)<b.chapters){chapter.value=String(Number(chapter.value)+1);loadChapter();}});
+ updateLanguage();
+})();
+</script>
+</body></html>
