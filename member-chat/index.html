@@ -27,16 +27,81 @@ async function installFGMNApp() {
 }
 </script></head><body><header><b>FULL GOSPEL · PRIVATE MEMBER CHAT</b><a href="../">← Public website</a></header><main><section class="panel"><h1>Private Member Chat</h1><p>Private one-to-one messages are available to registered members only. Only you and the member you message can read that conversation.</p></section>
 <div id="auth" class="grid"><section class="panel"><h2>Create a free member account</h2><form id="signup"><div class="field">Full name<input id="name" autocomplete="name" required maxlength="100"></div><div class="field">Phone number<input id="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder="Your phone number"></div><div class="field">Email address<input id="newEmail" type="email" autocomplete="email" required></div><div class="field">Password<input id="newPassword" type="password" minlength="8" required></div><button>REGISTER</button></form><p id="signupNote" class="status hidden"></p></section><section class="panel"><h2>Member login</h2><form id="login"><div class="field">Email<input id="email" type="email" required></div><div class="field">Password<input id="password" type="password" required></div><button>SIGN IN</button></form><p id="loginNote" class="status hidden"></p></section></div>
-<section id="app" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="memberWelcome">Your membership</h2><small id="memberPhone"></small></div><button id="logout" class="light">Sign out</button></div><p class="status">Your member account is active. You can use this portal to connect with other registered members.</p><div class="field">Choose a registered member to chat with<select id="recipient"><option value="">Loading members…</option></select></div><div id="conversation" class="chat">Choose a member to open your private conversation.</div><form id="send" class="row"><input id="message" maxlength="2000" placeholder="Write a private message…" required><button>Send</button></form><p id="sendNote"></p></section></main>
+<section id="app" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="memberWelcome">Your membership</h2><small id="memberPhone"></small></div><button id="logout" class="light">Sign out</button></div><p class="status">Your member account is active. You can use this portal to connect with other registered members.</p>
+<div id="pushPanel" class="status" style="margin:14px 0">
+  <strong>Private chat notifications</strong>
+  <p id="pushStatus" style="margin:6px 0">Notifications are enabled by default for your account. Allow this device to show message pop-ups.</p>
+  <button id="pushEnableBtn" type="button">ENABLE MESSAGE POP-UPS</button>
+  <button id="pushToggleBtn" class="light" type="button" style="margin-left:6px">TURN NOTIFICATIONS OFF</button>
+</div>
+<div class="field">Choose a registered member to chat with<select id="recipient"><option value="">Loading members…</option></select></div><div id="conversation" class="chat">Choose a member to open your private conversation.</div><form id="send" class="row"><input id="message" maxlength="2000" placeholder="Write a private message…" required><button>Send</button></form><p id="sendNote"></p></section></main>
 <script>
-const cfg=window.FGM_SUPABASE_CONFIG,db=window.supabase.createClient(cfg.url,cfg.publishableKey),$=x=>document.getElementById(x),show=(x,v)=>$(x).classList.toggle('hidden',!v),note=(x,t)=>{$(x).textContent=t;show(x,true);};let user=null,selected=null,channel=null;
+const cfg=window.FGM_SUPABASE_CONFIG,db=window.supabase.createClient(cfg.url,cfg.publishableKey),$=x=>document.getElementById(x),show=(x,v)=>$(x).classList.toggle('hidden',!v),note=(x,t)=>{$(x).textContent=t;show(x,true);};let user=null,selected=null,channel=null,pushEnabled=true;
+const VAPID_PUBLIC_KEY="BHRJifOFfDTey7MVg8ucnKmBjJH9-4HYWcwfbb4QQivyGgIRT1BLfZ_fFiB220Irn6yKqeZU_-B-nSO9AgjZR0w";
+function vapidBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+function pushStatus(message){$('pushStatus').textContent=message;}
+function renderPushControls(){
+ if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator)){
+  pushStatus('This browser does not support web push notifications. Please use an up-to-date browser and install the website as an app if available.');
+  $('pushEnableBtn').hidden=true;
+  $('pushToggleBtn').hidden=true;
+  return;
+ }
+ $('pushToggleBtn').hidden=false;
+ $('pushToggleBtn').textContent=pushEnabled?'TURN NOTIFICATIONS OFF':'TURN NOTIFICATIONS ON';
+ $('pushEnableBtn').hidden=!pushEnabled || Notification.permission==='granted';
+ if(!pushEnabled){pushStatus('Notifications are off for your account. Turn them on whenever you want.');return;}
+ if(Notification.permission==='denied'){pushStatus('Notifications are enabled for your account, but this browser has blocked them. Change this site’s notification permission in your browser settings.');$('pushEnableBtn').hidden=true;return;}
+ if(Notification.permission==='granted'){pushStatus('Message notifications are enabled on this device.');$('pushEnableBtn').hidden=true;return;}
+ pushStatus('Notifications are enabled by default for your account. Tap Enable Message Pop-ups to allow this device to show alerts.');
+}
+async function saveCurrentPushSubscription(){
+ const registration=await navigator.serviceWorker.ready;
+ let subscription=await registration.pushManager.getSubscription();
+ if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VAPID_PUBLIC_KEY)});
+ const value=subscription.toJSON();
+ const {error}=await db.from('push_subscriptions').upsert({user_id:user.id,endpoint:value.endpoint,subscription:value,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+ if(error)throw error;
+}
+async function loadPushPreference(){
+ const {data,error}=await db.from('push_preferences').select('enabled').eq('user_id',user.id).maybeSingle();
+ if(error){pushStatus('Could not load notification settings. Chat will still work.');return;}
+ if(!data){const {error:saveError}=await db.from('push_preferences').upsert({user_id:user.id,enabled:true});if(saveError){pushStatus('Could not save notification settings.');return;}pushEnabled=true;}
+ else pushEnabled=data.enabled!==false;
+ if(pushEnabled && 'Notification' in window && Notification.permission==='granted'){
+  try{await saveCurrentPushSubscription();}catch(_){pushStatus('Browser permission is granted, but this device could not be registered for message alerts.');}
+ }
+ renderPushControls();
+}
+$('pushEnableBtn').onclick=async()=>{
+ if(!pushEnabled){pushStatus('Turn notifications on first.');return;}
+ if(!('Notification' in window)||!('PushManager' in window)){renderPushControls();return;}
+ try{
+  let permission=Notification.permission;
+  if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted'){renderPushControls();return;}
+  await saveCurrentPushSubscription();
+  pushStatus('Message pop-ups are enabled on this device.');
+  renderPushControls();
+ }catch(_){pushStatus('We could not enable message pop-ups. Please try again or check your browser settings.');}
+};
+$('pushToggleBtn').onclick=async()=>{
+ const next=!pushEnabled;
+ const {error}=await db.from('push_preferences').upsert({user_id:user.id,enabled:next,updated_at:new Date().toISOString()});
+ if(error){pushStatus('Could not update your notification setting. Please try again.');return;}
+ pushEnabled=next;
+ if(pushEnabled && 'Notification' in window && Notification.permission==='granted'){
+  try{await saveCurrentPushSubscription();}catch(_){}
+ }
+ renderPushControls();
+};
 $('signup').onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signUp({email:$('newEmail').value.trim(),password:$('newPassword').value,options:{data:{full_name:$('name').value.trim(),phone:$('phone').value.trim(),account_type:'member'}}});if(error)note('signupNote',error.message);else note('signupNote',data.session?'Your member account is active. You can now sign in.':'Registration received. Please confirm your email address, then sign in. Your membership activates automatically after email confirmation.');};
 $('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)note('loginNote',error.message);else await start();};
 $('logout').onclick=async()=>{await db.auth.signOut();if(channel)await db.removeChannel(channel);show('app',false);show('auth',true);};
-async function start(){const {data:{user:u}}=await db.auth.getUser();if(!u)return;const {data:profile,error:profileError}=await db.from('profiles').select('role,account_status,display_name,phone').eq('id',u.id).single();if(profileError){note('loginNote','Could not load your member profile. Please contact the church.');return;}if(profile.role!=='member'){note('loginNote','This portal is for church members. Please use the correct private portal for your account.');return;}if(profile.account_status!=='active'){note('loginNote','Your membership access is currently blocked. Please contact the church administrator.');return;}user=u;$('memberWelcome').textContent='Welcome, '+(profile.display_name||'Member');$('memberPhone').textContent=profile.phone||'Phone not added';show('auth',false);show('app',true);const {data,error}=await db.from('member_directory').select('user_id,display_name').order('display_name');if(error){$('recipient').innerHTML='<option value="">Unable to load members</option>';return;}const others=(data||[]).filter(x=>x.user_id!==user.id);$('recipient').innerHTML='<option value="">Select a member</option>'+others.map(x=>'<option value="'+x.user_id+'">'+String(x.display_name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');}
+async function start(){const {data:{user:u}}=await db.auth.getUser();if(!u)return;const {data:profile,error:profileError}=await db.from('profiles').select('role,account_status,display_name,phone').eq('id',u.id).single();if(profileError){note('loginNote','Could not load your member profile. Please contact the church.');return;}if(profile.role!=='member'){note('loginNote','This portal is for church members. Please use the correct private portal for your account.');return;}if(profile.account_status!=='active'){note('loginNote','Your membership access is currently blocked. Please contact the church administrator.');return;}user=u;await loadPushPreference();$('memberWelcome').textContent='Welcome, '+(profile.display_name||'Member');$('memberPhone').textContent=profile.phone||'Phone not added';show('auth',false);show('app',true);const {data,error}=await db.from('member_directory').select('user_id,display_name').order('display_name');if(error){$('recipient').innerHTML='<option value="">Unable to load members</option>';return;}const others=(data||[]).filter(x=>x.user_id!==user.id);$('recipient').innerHTML='<option value="">Select a member</option>'+others.map(x=>'<option value="'+x.user_id+'">'+String(x.display_name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');}
 $('recipient').onchange=async()=>{selected=$('recipient').value||null;if(channel){await db.removeChannel(channel);channel=null;}if(!selected){$('conversation').textContent='Choose a member to open your private conversation.';return;}await loadMessages();channel=db.channel('direct-messages-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},p=>{if((p.new.sender_id===user.id&&p.new.recipient_id===selected)||(p.new.sender_id===selected&&p.new.recipient_id===user.id))append(p.new);}).subscribe();};
 function append(m){const d=document.createElement('div');d.className='bubble';const who=document.createElement('b');who.textContent=m.sender_id===user.id?'You':'Member';const body=document.createElement('div');body.textContent=m.message;const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString();d.append(who,body,time);$('conversation').append(d);$('conversation').scrollTop=$('conversation').scrollHeight;}
 async function loadMessages(){const {data,error}=await db.from('direct_messages').select('id,sender_id,recipient_id,message,created_at').or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+selected+'),and(sender_id.eq.'+selected+',recipient_id.eq.'+user.id+')').order('created_at');$('conversation').replaceChildren();if(error){$('conversation').textContent=error.message;return;}if(!data?.length){$('conversation').textContent='This is the beginning of your private conversation.';return;}data.forEach(append);}
-$('send').onsubmit=async e=>{e.preventDefault();if(!selected){$('sendNote').textContent='Please select a member first.';return;}const message=$('message').value.trim();if(!message)return;const {error}=await db.from('direct_messages').insert({sender_id:user.id,recipient_id:selected,message});$('sendNote').textContent=error?error.message:'Message sent.';if(!error)$('message').value='';};
+$('send').onsubmit=async e=>{e.preventDefault();if(!selected){$('sendNote').textContent='Please select a member first.';return;}const message=$('message').value.trim();if(!message)return;const {data,error}=await db.from('direct_messages').insert({sender_id:user.id,recipient_id:selected,message}).select('id').single();if(error){$('sendNote').textContent=error.message;return;} $('sendNote').textContent='Message sent.';$('message').value='';db.functions.invoke('send-chat-push',{body:{message_id:data.id}}).catch(()=>{});};
 db.auth.getSession().then(({data})=>{if(data.session)start();});
 </script></body></html>
