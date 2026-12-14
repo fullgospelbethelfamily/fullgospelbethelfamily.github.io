@@ -1,4 +1,4 @@
-const CACHE_NAME = "fgmn-app-v4";
+const CACHE_NAME = "fgmn-app-v5";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/assets/app-icon.svg"];
 
 self.addEventListener("install", event => {
