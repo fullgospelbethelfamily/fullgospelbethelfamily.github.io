@@ -109,7 +109,7 @@ button:disabled {opacity:.55;cursor:not-allowed}
 @media(max-width:600px){.entry-choice{padding:13px 12px}.entry-choice-actions{gap:7px}.entry-choice .btn{font-size:12px;padding:10px 13px}.fgm-chat-float{right:12px;bottom:82px;padding:11px 14px;font-size:13px}}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Full Gospel"><script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("App setup:", err)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", {updateViaCache: "none"}).catch(err => console.warn("App setup:", err)));
 }
 let fgmInstallPrompt;
 window.addEventListener("beforeinstallprompt", event => {
