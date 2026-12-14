@@ -41,13 +41,15 @@ const VAPID_PUBLIC_KEY="BHRJifOFfDTey7MVg8ucnKmBjJH9-4HYWcwfbb4QQivyGgIRT1BLfZ_f
 function vapidBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 function pushStatus(message){$('pushStatus').textContent=message;}
 function renderPushControls(){
- $('pushToggleBtn').textContent=pushEnabled?'TURN NOTIFICATIONS OFF':'TURN NOTIFICATIONS ON';
- $('pushEnableBtn').hidden=!pushEnabled || Notification.permission==='granted';
  if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator)){
   pushStatus('This browser does not support web push notifications. Please use an up-to-date browser and install the website as an app if available.');
   $('pushEnableBtn').hidden=true;
+  $('pushToggleBtn').hidden=true;
   return;
  }
+ $('pushToggleBtn').hidden=false;
+ $('pushToggleBtn').textContent=pushEnabled?'TURN NOTIFICATIONS OFF':'TURN NOTIFICATIONS ON';
+ $('pushEnableBtn').hidden=!pushEnabled || Notification.permission==='granted';
  if(!pushEnabled){pushStatus('Notifications are off for your account. Turn them on whenever you want.');return;}
  if(Notification.permission==='denied'){pushStatus('Notifications are enabled for your account, but this browser has blocked them. Change this site’s notification permission in your browser settings.');$('pushEnableBtn').hidden=true;return;}
  if(Notification.permission==='granted'){pushStatus('Message notifications are enabled on this device.');$('pushEnableBtn').hidden=true;return;}
