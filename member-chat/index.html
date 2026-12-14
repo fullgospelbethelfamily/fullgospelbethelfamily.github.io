@@ -1,6 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Private Member Chat | Full Gospel Bethel Family</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase-config.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f4;color:#292431;font:15px Arial}header{background:#321d3d;color:white;padding:18px 5%;display:flex;justify-content:space-between}a{color:#d5ad58}main{max-width:1000px;margin:25px auto;padding:0 15px}.panel{background:white;border:1px solid #e9e3e8;border-radius:14px;padding:20px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select{padding:12px;border:1px solid #d9d0d9;border-radius:8px;width:100%}button{background:#571d3d;color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}.light{background:#eee7ed;color:#571d3d}.hidden{display:none!important}.status{padding:12px;background:#fbf2dc;border-radius:8px}.chat{height:360px;overflow:auto;background:#f8f5f8;border:1px solid #ddd;padding:12px;border-radius:9px;margin:12px 0}.bubble{padding:9px;margin:7px 0;background:#eee7ed;border-radius:9px;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row input{flex:1;min-width:0;padding:12px;border:1px solid #ddd;border-radius:8px}@media(max-width:600px){.row{flex-wrap:wrap}.row input{min-width:100%}}
-</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#21002f"><script>
+
+.contacts-layout{display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:14px;margin:14px 0}
+.contacts-box{border:1px solid #e8e0e7;border-radius:12px;padding:12px;background:#fff;min-width:0}
+.contact-list{display:grid;gap:7px;max-height:260px;overflow:auto}
+.contact-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-radius:9px;background:#faf7fa}
+.contact-item button{padding:8px 10px;font-size:12px}
+.contact-item .contact-name{font-weight:600;overflow-wrap:anywhere}
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chat{height:430px;background:#efe9e2;border:0;border-radius:12px;padding:14px}
+.bubble{max-width:82%;width:fit-content;padding:10px 12px;margin:8px 0;background:#fff;border-radius:12px 12px 12px 3px;box-shadow:0 1px 1px #0000000b}
+.bubble.mine{margin-left:auto;background:#e3f5d8;border-radius:12px 12px 3px 12px}
+.bubble small{display:block;color:#716b70;font-size:10px;margin-top:5px;text-align:right}
+.call-actions{display:flex;gap:7px;flex-wrap:wrap}
+.call-actions button{padding:9px 11px}
+.call-stage{background:#211a25;border-radius:14px;padding:10px;margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.call-stage video{width:100%;height:180px;object-fit:cover;background:#0d0b0f;border-radius:10px}
+.call-stage .call-status{grid-column:1/-1;color:white;text-align:center;padding:8px}
+.incoming-call{background:#e9f5e5;border:1px solid #b9d9ae;border-radius:12px;padding:14px;margin:12px 0}
+@media(max-width:700px){.contacts-layout{grid-template-columns:1fr}.contacts-box{padding:10px}.contact-list{max-height:190px}.chat{height:52vh;min-height:300px}.call-stage video{height:130px}}
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#21002f"><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("App setup:", err)));
 }
@@ -34,7 +53,24 @@ async function installFGMNApp() {
   <button id="pushEnableBtn" type="button">ENABLE MESSAGE POP-UPS</button>
   <button id="pushToggleBtn" class="light" type="button" style="margin-left:6px">TURN NOTIFICATIONS OFF</button>
 </div>
-<div class="field">Choose a registered member to chat with<select id="recipient"><option value="">Loading members…</option></select></div><div id="conversation" class="chat">Choose a member to open your private conversation.</div><form id="send" class="row"><input id="message" maxlength="2000" placeholder="Write a private message…" required><button>Send</button></form><p id="sendNote"></p></section></main>
+<div class="contacts-layout">
+ <aside class="contacts-box">
+  <h3 style="margin:4px 0 10px">My contacts</h3>
+  <input id="contactSearch" placeholder="Search members…" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">
+  <div id="contactList" class="contact-list"><p>Loading contacts…</p></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;color:#571d3d;font-weight:bold">Find and add members</summary><div id="memberList" class="contact-list" style="margin-top:10px"></div></details>
+ </aside>
+ <section class="contacts-box">
+  <div class="chat-top"><div><h3 id="chatTitle" style="margin:3px 0">Select a contact</h3><small id="chatSubtitle">Your private conversations</small></div>
+   <div class="call-actions"><button id="voiceCallBtn" type="button" disabled>☎ Voice</button><button id="videoCallBtn" type="button" disabled>▣ Video</button></div>
+  </div>
+  <div id="incomingCall" class="incoming-call hidden"><b id="incomingText">Incoming call</b><div class="call-actions" style="margin-top:10px"><button id="acceptCallBtn" type="button">ACCEPT</button><button id="declineCallBtn" type="button" class="light">DECLINE</button></div></div>
+  <div id="callStage" class="call-stage hidden"><div class="call-status" id="callStatus">Connecting…</div><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video><div class="call-actions" style="grid-column:1/-1;justify-content:center"><button id="muteCallBtn" type="button" class="light">MUTE</button><button id="speakerCallBtn" type="button" class="light">SPEAKER</button><button id="endCallBtn" type="button" style="background:#a22">END CALL</button></div></div>
+  <select id="recipient" class="hidden"><option value="">Choose a member</option></select>
+  <div id="conversation" class="chat">Choose a contact to open your private conversation.</div>
+  <form id="send" class="row"><input id="message" maxlength="2000" placeholder="Write a message…" required><button>Send</button></form><p id="sendNote"></p>
+ </section>
+</div></section></main>
 <script>
 const cfg=window.FGM_SUPABASE_CONFIG,db=window.supabase.createClient(cfg.url,cfg.publishableKey),$=x=>document.getElementById(x),show=(x,v)=>$(x).classList.toggle('hidden',!v),note=(x,t)=>{$(x).textContent=t;show(x,true);};let user=null,selected=null,channel=null,pushEnabled=true;
 const VAPID_PUBLIC_KEY="BHRJifOFfDTey7MVg8ucnKmBjJH9-4HYWcwfbb4QQivyGgIRT1BLfZ_fFiB220Irn6yKqeZU_-B-nSO9AgjZR0w";
@@ -98,10 +134,104 @@ $('pushToggleBtn').onclick=async()=>{
 $('signup').onsubmit=async e=>{e.preventDefault();const submit=$('signup').querySelector('button[type="submit"],button');submit.disabled=true;try{const {data,error}=await db.auth.signUp({email:$('newEmail').value.trim(),password:$('newPassword').value,options:{data:{full_name:$('name').value.trim(),phone:$('phone').value.trim(),account_type:'member'}}});if(error)note('signupNote',error.message);else if(data.session){note('signupNote','Registration successful. Opening your member account…');await start();}else note('signupNote','Your account was created, but email confirmation is still required. Please contact the church administrator or disable Confirm email in Supabase Auth settings.');}finally{submit.disabled=false;}};
 $('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)note('loginNote',error.message);else await start();};
 $('logout').onclick=async()=>{try{const registration=await navigator.serviceWorker.ready;const subscription=await registration.pushManager.getSubscription();if(subscription){await db.from('push_subscriptions').delete().eq('endpoint',subscription.endpoint);await subscription.unsubscribe();}}catch(_){}await db.auth.signOut();if(channel)await db.removeChannel(channel);user=null;selected=null;show('app',false);show('auth',true);};
-async function start(){const {data:{user:u}}=await db.auth.getUser();if(!u)return;const {data:profile,error:profileError}=await db.from('profiles').select('role,account_status,display_name,phone').eq('id',u.id).single();if(profileError){note('loginNote','Could not load your member profile. Please contact the church.');return;}if(profile.role!=='member'){note('loginNote','This portal is for church members. Please use the correct private portal for your account.');return;}if(profile.account_status!=='active'){note('loginNote','Your membership access is currently blocked. Please contact the church administrator.');return;}user=u;await loadPushPreference();$('memberWelcome').textContent='Welcome, '+(profile.display_name||'Member');$('memberPhone').textContent=profile.phone||'Phone not added';show('auth',false);show('app',true);const {data,error}=await db.from('member_directory').select('user_id,display_name').order('display_name');if(error){$('recipient').innerHTML='<option value="">Unable to load members</option>';return;}const others=(data||[]).filter(x=>x.user_id!==user.id);$('recipient').innerHTML='<option value="">Select a member</option>'+others.map(x=>'<option value="'+x.user_id+'">'+String(x.display_name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');}
+async function start(){const {data:{user:u}}=await db.auth.getUser();if(!u)return;const {data:profile,error:profileError}=await db.from('profiles').select('role,account_status,display_name,phone').eq('id',u.id).single();if(profileError){note('loginNote','Could not load your member profile. Please contact the church.');return;}if(profile.role!=='member'){note('loginNote','This portal is for church members. Please use the correct private portal for your account.');return;}if(profile.account_status!=='active'){note('loginNote','Your membership access is currently blocked. Please contact the church administrator.');return;}user=u;await loadPushPreference();$('memberWelcome').textContent='Welcome, '+(profile.display_name||'Member');$('memberPhone').textContent=profile.phone||'Phone not added';show('auth',false);show('app',true);const {data,error}=await db.from('member_directory').select('user_id,display_name').order('display_name');if(error){$('recipient').innerHTML='<option value="">Unable to load members</option>';return;}const others=(data||[]).filter(x=>x.user_id!==user.id);$('recipient').innerHTML='<option value="">Select a member</option>'+others.map(x=>'<option value="'+x.user_id+'">'+String(x.display_name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');await loadContacts(others);await setupCallInbox();}
 $('recipient').onchange=async()=>{selected=$('recipient').value||null;if(channel){await db.removeChannel(channel);channel=null;}if(!selected){$('conversation').textContent='Choose a member to open your private conversation.';return;}await loadMessages();channel=db.channel('direct-messages-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},p=>{if((p.new.sender_id===user.id&&p.new.recipient_id===selected)||(p.new.sender_id===selected&&p.new.recipient_id===user.id))append(p.new);}).subscribe();};
 function append(m){const d=document.createElement('div');d.className='bubble';const who=document.createElement('b');who.textContent=m.sender_id===user.id?'You':'Member';const body=document.createElement('div');body.textContent=m.message;const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString();d.append(who,body,time);$('conversation').append(d);$('conversation').scrollTop=$('conversation').scrollHeight;}
 async function loadMessages(){const {data,error}=await db.from('direct_messages').select('id,sender_id,recipient_id,message,created_at').or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+selected+'),and(sender_id.eq.'+selected+',recipient_id.eq.'+user.id+')').order('created_at');$('conversation').replaceChildren();if(error){$('conversation').textContent=error.message;return;}if(!data?.length){$('conversation').textContent='This is the beginning of your private conversation.';return;}data.forEach(append);}
 $('send').onsubmit=async e=>{e.preventDefault();if(!selected){$('sendNote').textContent='Please select a member first.';return;}const message=$('message').value.trim();if(!message)return;const {data,error}=await db.from('direct_messages').insert({sender_id:user.id,recipient_id:selected,message}).select('id').single();if(error){$('sendNote').textContent=error.message;return;} $('sendNote').textContent='Message sent.';$('message').value='';db.functions.invoke('send-chat-push',{body:{message_id:data.id}}).catch(()=>{});};
+
+let directoryMembers=[],savedContactIds=new Set(),inboxChannel=null,callChannel=null,currentCall=null,peer=null,localStream=null,remoteStream=null,queuedIce=[],isMuted=false,isSpeaker=true;
+const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+function safeText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadContacts(members){
+ directoryMembers=members||[];const {data,error}=await db.from('member_contacts').select('contact_id').eq('user_id',user.id);
+ if(error){$('contactList').textContent='Could not load contacts.';return;}
+ savedContactIds=new Set((data||[]).map(x=>x.contact_id));renderContactLists();
+}
+function renderContactLists(){
+ const q=($('contactSearch').value||'').toLowerCase();
+ const saved=directoryMembers.filter(m=>savedContactIds.has(m.user_id)&&m.display_name.toLowerCase().includes(q));
+ $('contactList').innerHTML=saved.length?saved.map(m=>'<div class="contact-item"><span class="contact-name">'+safeText(m.display_name)+'</span><button type="button" data-chat="'+m.user_id+'">CHAT</button></div>').join(''):'<p>No saved contacts yet. Find members below and add them.</p>';
+ const available=directoryMembers.filter(m=>!savedContactIds.has(m.user_id)&&m.display_name.toLowerCase().includes(q));
+ $('memberList').innerHTML=available.length?available.map(m=>'<div class="contact-item"><span class="contact-name">'+safeText(m.display_name)+'</span><button type="button" class="light" data-add="'+m.user_id+'">ADD</button></div>').join(''):'<p>No more members found.</p>';
+ $('contactList').querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openMemberChat(b.dataset.chat));
+ $('memberList').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addContact(b.dataset.add));
+}
+$('contactSearch').addEventListener('input',renderContactLists);
+async function addContact(id){
+ const {error}=await db.from('member_contacts').insert({user_id:user.id,contact_id:id});
+ if(error&&error.code!=='23505'){note('sendNote','Could not add this contact: '+error.message);return;}
+ savedContactIds.add(id);renderContactLists();
+}
+async function openMemberChat(id){$('recipient').value=id;$('recipient').dispatchEvent(new Event('change'));const m=directoryMembers.find(x=>x.user_id===id);$('chatTitle').textContent=m?.display_name||'Member';$('chatSubtitle').textContent='Private conversation';$('voiceCallBtn').disabled=false;$('videoCallBtn').disabled=false;}
+function setCallStatus(t){$('callStatus').textContent=t;}
+async function makeCallChannel(id){
+ if(callChannel)await db.removeChannel(callChannel);
+ callChannel=db.channel('call:'+id+':signal',{config:{private:true}});
+ callChannel.on('broadcast',{event:'ready'},async()=>{if(currentCall?.role==='caller')await sendOffer();});
+ callChannel.on('broadcast',{event:'offer'},async({payload})=>{if(currentCall?.role!=='callee')return;await peer.setRemoteDescription(new RTCSessionDescription(payload.offer));const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await callChannel.send({type:'broadcast',event:'answer',payload:{answer:peer.localDescription}});});
+ callChannel.on('broadcast',{event:'answer'},async({payload})=>{if(currentCall?.role==='caller'&&peer?.signalingState==='have-local-offer')await peer.setRemoteDescription(new RTCSessionDescription(payload.answer));});
+ callChannel.on('broadcast',{event:'ice'},async({payload})=>{if(!payload.candidate)return;const candidate=new RTCIceCandidate(payload.candidate);if(peer?.remoteDescription)await peer.addIceCandidate(candidate);else queuedIce.push(candidate);});
+ callChannel.on('broadcast',{event:'call-ended'},()=>finishCall(false));
+ callChannel.on('broadcast',{event:'call-declined'},()=>{setCallStatus('Call declined');finishCall(false);});
+ return new Promise((resolve,reject)=>{let done=false;callChannel.subscribe(s=>{if(s==='SUBSCRIBED'&&!done){done=true;resolve(callChannel);}if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){if(!done){done=true;reject(new Error('Could not connect to the secure call channel.'));}}});});
+}
+async function setupPeer(callType){
+ peer=new RTCPeerConnection(rtcConfig);remoteStream=new MediaStream();$('remoteVideo').srcObject=remoteStream;
+ peer.ontrack=e=>{e.streams[0].getTracks().forEach(t=>remoteStream.addTrack(t));$('remoteVideo').srcObject=remoteStream;};
+ peer.onicecandidate=e=>{if(e.candidate&&callChannel)callChannel.send({type:'broadcast',event:'ice',payload:{candidate:e.candidate}});};
+ peer.onconnectionstatechange=()=>{if(peer.connectionState==='connected')setCallStatus('Connected');if(['failed','disconnected'].includes(peer.connectionState))setCallStatus('Connection interrupted. Trying to reconnect…');if(peer.connectionState==='closed')setCallStatus('Call ended');};
+ localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:callType==='video'});localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));$('localVideo').srcObject=localStream;$('localVideo').style.display=callType==='video'?'block':'none';$('remoteVideo').style.display=callType==='video'?'block':'none';$('callStage').classList.remove('hidden');
+}
+async function sendOffer(){if(!peer||!callChannel)return;const offer=await peer.createOffer();await peer.setLocalDescription(offer);await callChannel.send({type:'broadcast',event:'offer',payload:{offer:peer.localDescription}});setCallStatus('Calling…');}
+async function startOutgoingCall(type){
+ if(!selected){note('sendNote','Choose a contact before calling.');return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){note('sendNote','This browser does not support internet calls. Open the site in Chrome over HTTPS.');return;}
+ try{
+  const {data,error}=await db.from('call_sessions').insert({caller_id:user.id,callee_id:selected,call_type:type,status:'ringing'}).select('id').single();if(error)throw error;
+  currentCall={id:data.id,role:'caller',type,other:selected};await setupPeer(type);await makeCallChannel(data.id);
+  const inbox=db.channel('user:'+selected+':calls',{config:{private:true}});await new Promise((resolve,reject)=>inbox.subscribe(s=>{if(s==='SUBSCRIBED')resolve();if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')reject(new Error('Could not reach this member.'));}));
+  const sent=await inbox.send({type:'broadcast',event:'incoming-call',payload:{call_id:data.id,caller_id:user.id,caller_name:$('memberWelcome').textContent.replace('Welcome, ',''),call_type:type}});
+  await db.removeChannel(inbox);if(sent!=='ok')throw new Error('The call invitation could not be delivered.');
+  setCallStatus('Ringing… waiting for the member to answer.');$('endCallBtn').textContent='CANCEL CALL';
+ }catch(err){note('sendNote','Call could not start: '+err.message);await finishCall(false);}
+}
+async function setupCallInbox(){
+ if(inboxChannel)await db.removeChannel(inboxChannel);
+ inboxChannel=db.channel('user:'+user.id+':calls',{config:{private:true}});
+ inboxChannel.on('broadcast',{event:'incoming-call'},async({payload})=>{
+  if(currentCall){return;}
+  const {data}=await db.from('call_sessions').select('id,caller_id,callee_id,call_type,status').eq('id',payload.call_id).maybeSingle();
+  if(!data||data.status!=='ringing'||data.callee_id!==user.id)return;
+  currentCall={id:data.id,role:'callee',type:data.call_type,other:data.caller_id};
+  const who=directoryMembers.find(m=>m.user_id===data.caller_id)?.display_name||payload.caller_name||'Church member';
+  $('incomingText').textContent='Incoming '+(data.call_type==='video'?'video':'voice')+' call from '+who;
+  $('incomingCall').classList.remove('hidden');
+ });
+ await new Promise((resolve,reject)=>inboxChannel.subscribe(s=>{if(s==='SUBSCRIBED')resolve();if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')reject(new Error('Call alerts could not connect.'));}));
+}
+$('acceptCallBtn').onclick=async()=>{
+ if(!currentCall||currentCall.role!=='callee')return;
+ try{await setupPeer(currentCall.type);await makeCallChannel(currentCall.id);await db.from('call_sessions').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',currentCall.id);$('incomingCall').classList.add('hidden');setCallStatus('Connecting…');await callChannel.send({type:'broadcast',event:'ready',payload:{}});}
+ catch(err){note('sendNote','Could not answer call: '+err.message);await finishCall(false);}
+};
+$('declineCallBtn').onclick=async()=>{
+ if(!currentCall)return;const id=currentCall.id;await db.from('call_sessions').update({status:'declined',ended_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
+ if(callChannel)await callChannel.send({type:'broadcast',event:'call-declined',payload:{}});
+ $('incomingCall').classList.add('hidden');currentCall=null;
+};
+async function finishCall(notify=true){
+ const old=currentCall;if(notify&&callChannel)try{await callChannel.send({type:'broadcast',event:'call-ended',payload:{}});}catch(_){}
+ if(old)await db.from('call_sessions').update({status:'ended',ended_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',old.id);
+ if(peer){peer.close();peer=null;}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}if(remoteStream){remoteStream.getTracks().forEach(t=>t.stop());remoteStream=null;}
+ if(callChannel){await db.removeChannel(callChannel);callChannel=null;}
+ $('callStage').classList.add('hidden');$('incomingCall').classList.add('hidden');$('remoteVideo').srcObject=null;$('localVideo').srcObject=null;$('endCallBtn').textContent='END CALL';currentCall=null;queuedIce=[];isMuted=false;$('muteCallBtn').textContent='MUTE';setCallStatus('Call ended');
+}
+$('voiceCallBtn').onclick=()=>startOutgoingCall('voice');
+$('videoCallBtn').onclick=()=>startOutgoingCall('video');
+$('endCallBtn').onclick=()=>finishCall(true);
+$('muteCallBtn').onclick=()=>{if(!localStream)return;isMuted=!isMuted;localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);$('muteCallBtn').textContent=isMuted?'UNMUTE':'MUTE';};
+$('speakerCallBtn').onclick=()=>{isSpeaker=!isSpeaker;$('remoteVideo').muted=!isSpeaker;$('speakerCallBtn').textContent=isSpeaker?'SPEAKER ON':'SPEAKER OFF';};
+
 db.auth.getSession().then(({data})=>{if(data.session)start();});
 </script></body></html>
