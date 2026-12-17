@@ -440,6 +440,7 @@ if(cfg.url&&cfg.publishableKey&&window.supabase){
  const api='https://bolls.life';
  const setStatus=s=>{status.hidden=!s;status.textContent=s||'';};
  function options(select,items,selected){select.replaceChildren();items.forEach(item=>{const o=document.createElement('option');o.value=String(item.value);o.textContent=item.label;select.append(o);});if(selected!==undefined)select.value=String(selected);}
+ function cleanBibleVerseText(value){return String(value||'').replace(/<[^>]*>/g,' ').replace(/\b[HG]\d{1,5}\b/gi,'').replace(/([A-Za-zÀ-ž])\d{1,5}\b/g,'$1').replace(/\b\d{1,5}\b/g,'').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim();}
  function updateLanguage(){
    const isLocal=localLanguages.has(lang.value);note.hidden=!isLocal;
    ['bibleVersionWrap','bibleBookWrap','bibleChapterWrap','bibleVerseWrap'].forEach(id=>document.getElementById(id).hidden=isLocal);
@@ -468,7 +469,7 @@ if(cfg.url&&cfg.publishableKey&&window.supabase){
      const res=await fetch(api+'/get-text/'+version.value+'/'+bookId+'/'+ch+'/');if(!res.ok)throw new Error('Could not load this chapter. Please try again.');
      currentVerses=await res.json();const h=document.createElement('h3');h.textContent=(books.find(b=>String(b.bookid)===bookId)?.name||'Bible')+' '+ch;reader.append(h);
      options(verse,[{value:'',label:'Select verse'},...currentVerses.map(v=>({value:v.verse,label:'Verse '+v.verse}))]);
-     currentVerses.forEach(v=>{const row=document.createElement('span');row.className='bible-verse';row.id='bible-verse-'+v.verse;row.tabIndex=0;const n=document.createElement('sup');n.textContent=v.verse;const t=document.createElement('span');t.textContent=String(v.text||'').replace(/<[^>]*>/g,'');row.append(n,t);const select=()=>selectVerse(v.verse);row.addEventListener('click',select);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});reader.append(row);});
+     currentVerses.forEach(v=>{const row=document.createElement('span');row.className='bible-verse';row.id='bible-verse-'+v.verse;row.tabIndex=0;const n=document.createElement('sup');n.textContent=v.verse;const t=document.createElement('span');t.textContent=cleanBibleVerseText(v.text);row.append(n,t);const select=()=>selectVerse(v.verse);row.addEventListener('click',select);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});reader.append(row);});
      setStatus('');
    }catch(e){setStatus(e.message||'Unable to load this chapter.');}
  }
