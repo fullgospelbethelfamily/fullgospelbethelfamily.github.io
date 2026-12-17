@@ -89,7 +89,6 @@ function contentForm(){const host=$('contentFormHost');host.innerHTML='<div clas
 async function publishContent(id){const {error}=await db.from('content_items').update({status:'published',published_at:new Date().toISOString(),rejection_note:null}).eq('id',id);if(error)alert(error.message);else render('content')}
 async function rejectContent(id){const note=prompt('Reason for rejection (optional):')||null;const {error}=await db.from('content_items').update({status:'rejected',rejection_note:note}).eq('id',id);if(error)alert(error.message);else render('content')}
 
-let podcastRecorder=null,podcastChunks=[],podcastStream=null,podcastBlob=null,podcastPreviewUrl=null;
 let podcastRecorder=null,podcastChunks=[],podcastStream=null,podcastBlob=null,podcastPreviewUrl=null,podcastTimerInterval=null,podcastStartedAt=0;
 function podcastClock(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 async function podcastsPage(root){
