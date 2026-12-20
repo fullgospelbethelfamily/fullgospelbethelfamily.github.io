@@ -91,9 +91,25 @@ async function rejectContent(id){const note=prompt('Reason for rejection (option
 
 let podcastRecorder=null,podcastChunks=[],podcastStream=null,podcastBlob=null,podcastPreviewUrl=null,podcastTimerInterval=null,podcastStartedAt=0;
 function podcastClock(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+async function bethelTvDownload(id,copyOnly=false){
+ if(!isAdmin())return;
+ const item=(window.bethelTvEpisodes||[]).find(x=>String(x.id)===String(id));
+ if(!item||!item.media_path){alert('Recording file not found.');return;}
+ const bucket=item.status==='published'?'network-public-media':'network-submissions';
+ const ext=(item.media_path.split('.').pop()||'webm').toLowerCase();
+ const safe=(item.title||'Bethel-Family-TV').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-|-$/g,'')+'.'+ext;
+ const {data,error}=await db.storage.from(bucket).createSignedUrl(item.media_path,604800,{download:safe});
+ if(error||!data?.signedUrl){alert(error?.message||'Could not create a download link.');return;}
+ if(copyOnly){
+  try{await navigator.clipboard.writeText(data.signedUrl);alert('Seven-day download link copied.');}
+  catch{prompt('Copy this download link (valid for 7 days):',data.signedUrl);}
+ }else{
+  const a=document.createElement('a');a.href=data.signedUrl;a.download=safe;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+ }
+}
 async function podcastsPage(root){
  const q=db.from('content_items').select('*').in('content_type',['audio','video']).order('created_at',{ascending:false});
- const {data,error}=await (isAdmin()?q:q.eq('created_by',currentUser.id));if(error)throw error;const rows=data||[];
+ const {data,error}=await (isAdmin()?q:q.eq('created_by',currentUser.id));if(error)throw error;const rows=data||[];window.bethelTvEpisodes=rows;
  root.innerHTML=heading('BETHEL FAMILY TV','Prepare the full-screen studio before recording. Add presenter names and a scrolling announcement, then start when the screen is ready.')+
  '<div class="panel"><h3>🎙️ Studio setup</h3><form id="podcastForm"><div class="formgrid"><div class="field"><label>Recording type</label><select name="recordingType" id="podcastType"><option value="video">Full-screen video + audio</option><option value="audio">Audio only</option></select></div><div class="field"><label>Episode title</label><input name="title" maxlength="150" required placeholder="e.g. Faith and Family"></div><div class="field full"><label>Presenter and guest names (shown on screen)</label><input id="podcastNames" maxlength="220" placeholder="e.g. Pastor John · Guest: Sister Mary"></div><div class="field full"><label>Scrolling announcement / Bible verse</label><textarea id="podcastAnnouncement" rows="2" maxlength="500" placeholder="Enter the announcement, programme message or Bible verse to scroll across the screen"></textarea></div><div class="field full"><label>Episode description</label><textarea name="body" rows="2" maxlength="3000" placeholder="What is this episode about?"></textarea></div></div>'+
  '<div id="podcastStageWrap" style="background:#100d14;border-radius:16px;overflow:hidden;margin:12px 0"><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#321d3d;color:white;font-weight:700"><span>BETHEL FAMILY TV · STUDIO PREVIEW</span><span id="podcastStageState" style="font-size:11px;color:#f3d58b">PREVIEW NOT STARTED</span></div><canvas id="podcastStage" width="1280" height="720" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#17131b"></canvas><div style="padding:8px 13px;background:#321d3d;color:#fff;font-size:12px">The logo, names and scrolling announcement appear in the saved video.</div></div>'+
@@ -120,6 +136,7 @@ async function podcastsPage(root){
  const bodyRows=$('podcastRows');
  for(const item of rows){const row=bodyRows.querySelector('tr[data-podcast-id="'+item.id+'"]');if(!row)continue;const actionCell=row.lastElementChild;actionCell.replaceChildren();let url=null;if(item.media_path){if(item.status==='published'){url=db.storage.from('network-public-media').getPublicUrl(item.media_path).data.publicUrl;}else{const {data:signed}=await db.storage.from('network-submissions').createSignedUrl(item.media_path,3600);url=signed?.signedUrl||null;}}
  if(url){const player=document.createElement(item.content_type==='video'?'video':'audio');player.controls=true;player.preload='none';if(item.content_type==='video')player.playsInline=true;player.src=url;player.style='max-width:220px;width:100%';actionCell.append(player);}
+ if(isAdmin()&&item.media_path){const tools=document.createElement('div');tools.className='actions';tools.style.marginTop='8px';const dl=document.createElement('button');dl.className='btn small';dl.textContent='⬇ Download';dl.onclick=()=>bethelTvDownload(item.id,false);const copy=document.createElement('button');copy.className='btn light small';copy.textContent='Copy download link';copy.onclick=()=>bethelTvDownload(item.id,true);tools.append(dl,copy);actionCell.append(tools);}
  if(isAdmin()&&item.status==='submitted'){const approve=document.createElement('button');approve.className='btn small';approve.textContent='Publish';approve.onclick=()=>publishPodcast(item.id,item.media_path);const reject=document.createElement('button');reject.className='btn danger small';reject.textContent='Reject';reject.onclick=()=>rejectPodcast(item.id);actionCell.append(approve,reject);}
  }
 }
