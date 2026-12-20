@@ -10,11 +10,11 @@ async function brandPhoto(file){
  try{
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Could not prepare the photo.'));img.src=url;});
   const canvas=document.createElement('canvas'),w=img.naturalWidth,h=img.naturalHeight;canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,w,h);
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
   const logo=new Image();logo.src='/assets/full-gospel-logo.webp';
   await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;});
   if(logo.naturalWidth){const maxW=Math.min(w*.2,260),lh=maxW*logo.naturalHeight/logo.naturalWidth,pad=Math.max(18,w*.025),lw=maxW;ctx.save();ctx.globalAlpha=.96;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=Math.max(5,w*.008);ctx.drawImage(logo,w-lw-pad,h-lh-pad,lw,lh);ctx.restore();}
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));if(!blob)throw new Error('Could not brand this photo.');
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.98));if(!blob)throw new Error('Could not brand this photo.');
   const name=(file.name.replace(/\.[^.]+$/,'')||'church-photo')+'-bethel.jpg';
   return new File([blob],name,{type:'image/jpeg',lastModified:Date.now()});
  }finally{window.URL.revokeObjectURL(url);}
